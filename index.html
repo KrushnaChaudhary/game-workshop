@@ -10,8 +10,8 @@
 
 <link rel="preload" href="art/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="studio.css?v=ea7170a00f">
-<script src="studio.js?v=f13919b47a" defer></script>
+<link rel="stylesheet" href="studio.css?v=65e4aa1fa4">
+<script src="studio.js?v=d066bdc8c4" defer></script>
 <link rel="canonical" href="https://krushnachaudhary.github.io/game-workshop/">
 <link rel="icon" href="cat.svg" type="image/svg+xml">
 <meta property="og:title" content="Krushna Chaudhary | Games and AI tools">
@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://krushnachaudhary.github.io/game-workshop/">
 <meta property="og:description" content="Step inside my workshop. See how I build games in Unity and HTML5 and use agents to prototype and test them.">
 <meta property="og:image" content="https://krushnachaudhary.github.io/game-workshop/studio.jpg">
-<meta property="og:image:alt" content="My game workshop on a rainy morning">
+<meta property="og:image:alt" content="My game workshop overlooking the hills">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -37,7 +37,12 @@
 <main id="journey"></main><canvas id="lens" aria-hidden="true"></canvas>
 <footer>
  <button id="next"><span aria-hidden="true">↓</span> <b>Scroll to explore</b></button>
- <div class="meter" aria-hidden="true"><small hidden>01</small><div><em></em></div></div>
+ <label class="meter">
+  <span aria-hidden="true"><b>01</b> / <small></small></span>
+  <div aria-hidden="true"><em></em></div>
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="m4 8 6 6 6-6" stroke="currentColor" stroke-width="2"/></svg>
+  <select aria-label="Jump to a chapter"></select>
+ </label>
  <button class="motion" aria-label="Pause motion" title="Pause motion"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 6V18M15 6V18" stroke="currentColor" stroke-width="2.5"/></svg></button>
 </footer>
 <dialog id="panel" aria-labelledby="paneltitle"><div class="panelbody"></div></dialog>
