@@ -7,15 +7,15 @@
  const rm=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(max-aspect-ratio:97/100)')
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
  const fade=(a,b,x)=>{let f=clamp((x-a)/(b-a));return f*f*(3-2*f)}
- const end=64, chapters=[...document.querySelectorAll('main section')].map((el,i)=>({
-  el,i,id:el.id,t:+el.dataset.time,label:el.dataset.label,first:+(el.dataset.start??-2),last:+(el.dataset.end??68),
+ const end=74, chapters=[...document.querySelectorAll('main section')].map((el,i)=>({
+  el,i,id:el.id,t:+el.dataset.time,label:el.dataset.label,first:+(el.dataset.start??-2),last:+(el.dataset.end??78),
   right:el.classList.contains('right'),project:el.dataset.project
  }))
  const nav=[...document.querySelectorAll('#nav a[href^="#"]')]
- const navId=['home','games','games','games','decoder','decoder','studio','studio','agents','agents','story','story','contact']
+ const navId=['home','games','games','games','games','games','games','decoder','decoder','studio','studio','agents','agents','story','story','contact']
  // The scroll ruler gives each project reading room without long empty drags.
  // Travel between those marks follows the same curve as the automatic tour.
- const ruler=[[0,0],[2.6,.59],[5.3,.9],[8.75,1.76],[9.25,1.92],[12.05,2.73],[12.34,2.86],[15,3.65],[16.99,3.98],[20.7,4.88],[23.47,5.5],[27.02,6],[32.9,7.08],[35.64,7.57],[37.81,7.91],[41.66,8.66],[45.65,9.45],[47.2,9.76],[51.82,10.65],[53.05,10.89],[56.07,11.51],[58.1,11.91],[64,13]]
+ const ruler=[[0,0],[2.6,.59],[5.3,.9],[8.75,1.76],[9.25,1.92],[12.05,2.73],[12.34,2.86],[15,3.65],[18.6,4.65],[21.98,5.65],[25,6.65],[26.99,6.98],[30.7,7.88],[33.47,8.5],[37.02,9],[42.9,10.08],[45.64,10.57],[47.81,10.91],[51.66,11.66],[55.65,12.45],[57.2,12.76],[61.82,13.65],[63.05,13.89],[66.07,14.51],[68.1,14.91],[74,16]]
  function map(x,k){
   let n=1
   while(n<ruler.length-1&&x>ruler[n][k])n++
@@ -32,19 +32,19 @@
  let scene,locked=rm.matches,playing=false,seek=null,active=-1,stillIndex=-1
  let total=1,clock=0,dirty=true,frameId,last=0,lastRender=0,lastPaint=-100,autoY=-1
  let destination=(byId(location.hash.slice(1))||chapters[0]).t,position=destination
- let speed=1,gpuSamples=[],lastQuality=0,mediaOn=false
+ let mediaOn=false,fadeValue=-1,toneValue=-1,dragging=false
  let settle=0
  const fallback=$('#still'),fallbackImg=$('#still img')
  function renderStill(i){
   if(stillIndex===i)return
   stillIndex=i
-  fallback.querySelector('source').srcset='assets/p'+i+'.webp'
-  fallbackImg.src='assets/d'+i+'.webp'
+  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=7'
+  fallbackImg.src='assets/d'+i+'.webp?v=7'
  }
  function drawText(t){
   const c=current(t),index=c.i
   const opacity=reduced()?1:Math.min(fade(c.first,c.first+.475,t),fade(c.last,c.last-.475,t))
-  const tone=reduced()?+(index===4||index===5):fade(15.927,17.916,t)*fade(25.07,22.514,t)
+  const tone=reduced()?+(navId[index]==='decoder'):fade(25.927,27.916,t)*fade(35.07,32.514,t)
   if(active!==index){
    active=index
    for(const a of nav)if(a.hash.slice(1)===navId[index])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')
@@ -54,27 +54,30 @@
     if(item.i!==index)item.el.inert=true
    }
    range.setAttribute('aria-valuetext',c.label)
-   next.querySelector('span').textContent=index===12?'Back to top':index===0?'Scroll to explore':'Next'
-   next.querySelector('svg').style.transform=index===12?'rotate(-90deg)':''
+   next.querySelector('span').textContent=index===chapters.length-1?'Back to top':index===0?'Scroll to explore':'Next'
+   next.querySelector('svg').style.transform=index===chapters.length-1?'rotate(-90deg)':''
   }
   if(!scene||reduced())renderStill(index)
-  c.el.inert=opacity<.35
-  c.el.style.opacity=opacity
-  body.style.setProperty('--visible',opacity)
-  body.style.setProperty('--tone',fade(.141,.8,tone))
-  if(c.project&&opacity>.52){canvas.dataset.hit=c.project}
-  else delete canvas.dataset.hit
+  if(c.el.inert!==(opacity<.35))c.el.inert=opacity<.35
+  if(c.el.style.opacity!==String(opacity))c.el.style.opacity=opacity
+  if(fadeValue!==opacity){body.style.setProperty('--visible',opacity);fadeValue=opacity}
+  if(toneValue!==tone){body.style.setProperty('--tone',fade(.141,.8,tone));toneValue=tone}
+  const hit=opacity>.52?c.project:undefined
+  if(canvas.dataset.hit!==hit){
+   if(hit)canvas.dataset.hit=hit
+   else delete canvas.dataset.hit
+  }
   range.value=t;range.style.setProperty('--pct',t/end*100+'%')
  }
  function schedule(){if(!frameId&&!document.hidden&&!viewer.open)frameId=requestAnimationFrame(tick)}
  function invalidate(){dirty=true;schedule()}
  function reflectScroll(){
-  autoY=Math.round(total*map(position,0)/13)
+  autoY=Math.round(total*map(position,0)/chapters.length)
   if(Math.abs(scrollY-autoY)>.51)window.scrollTo(0,autoY)
  }
  function measure(){
   const unit=narrow.matches?clamp(innerHeight*.56,364,600):clamp(innerHeight*.7,435,824)
-  root.style.setProperty('--distance',Math.round(13*unit)+'px')
+  root.style.setProperty('--distance',Math.round(chapters.length*unit)+'px')
   total=Math.max(1,root.scrollHeight-innerHeight)
   scene?.resize()
   reflectScroll()
@@ -110,7 +113,7 @@
   const visible=chapters.findIndex(c=>here>=c.first&&here<c.last)
   let c=visible>=0?chapters[visible+direction]:direction>0?chapters.find(a=>a.t>here+.95):chapters.slice().reverse().find(a=>a.t<here-.95)
   if(!c)c=chapters[0]
-  if(current(here).i===12&&direction>0)c=chapters[0]
+  if(current(here).i===chapters.length-1&&direction>0)c=chapters[0]
   chapter(c,true)
  }
  function haltMotion(){
@@ -132,23 +135,17 @@
    if(now>=seek.start+seek.ms)seek=null
   }else{
    const delta=destination-position
-   position+=reduced()||Math.abs(delta)<.002?delta:Math.sign(delta)*Math.min(Math.abs(delta)*(1-Math.exp(-dt*13)),dt*10)
+   // Use a bounded velocity for large flings, with exponential settling.
+   const advance=10*dt*Math.tanh(delta/Math.max(.01,10*dt)*(1-Math.exp(-dt*11.5)))
+   position+=reduced()||Math.abs(delta)<.002?delta:advance
   }
-  const moving=playing||!!seek||Math.abs(position-destination)>.001
+  const moving=playing||!!seek||position!==destination
   if(lastPaint!==position||dirty){drawText(position);lastPaint=position}
   if(scene&&!reduced()){
-   if(dirty||moving||now-lastRender>=32){
-    if(moving&&lastRender&&now-lastRender<110){
-     gpuSamples.push(now-lastRender)
-     if(gpuSamples.length>=34&&now-lastQuality>1400){
-      const avg=gpuSamples.reduce((a,b)=>a+b)/gpuSamples.length
-      const target=avg>37?.7:avg>25?.85:avg<19?1:speed
-      if(target!==speed){scene.setQuality(target);speed=target}
-      lastQuality=now;gpuSamples=[]
-     }
-    }
-    scene.syncMedia(position)
-    mediaOn=true
+   if(dirty||moving||now-lastRender>=(mediaOn?14:31)){
+    // Keep decoded video at display cadence and let the resting harbor
+    // run at 30 Hz. Never resize the render target to chase frame time.
+    mediaOn=scene.syncMedia(position)
     clock+=Math.min((now-lastRender)/1000,.065)
     lastRender=now
     scene.draw(position,clock)
@@ -159,7 +156,7 @@
   if(moving||(scene&&!reduced()))schedule()
  }
  function suspend(){
-  if(mediaOn)scene?.syncMedia(position,false)
+  scene?.syncMedia(position,false)
   mediaOn=false;last=0
   if(frameId)cancelAnimationFrame(frameId)
   frameId=0
@@ -176,7 +173,7 @@
   if(rm.matches||!window.WebGL2RenderingContext||location.protocol==='file:'){fallbackMode();return}
   try{
    if(!scene){
-    await Promise.all([script('assets/three.js'),script('scene.js'),document.fonts.load('800 32px Strong')])
+    await Promise.all([script('assets/three.js'),script('scene.js?v=7'),document.fonts.load('800 32px Strong')])
     scene=await createHarbor(THREE)
    }
    locked=false;play.hidden=false;last=0;clock=position;invalidate()
@@ -196,26 +193,32 @@
  window.addEventListener('scroll',()=>{
   if(viewer.open||Math.abs(scrollY-autoY)<1.2)return
   const old=destination
-  autoY=-1;haltMotion();destination=map(scrollY/total*13,1);invalidate()
+  autoY=-1;haltMotion();destination=map(scrollY/total*chapters.length,1);invalidate()
   // After a wheel or touch gesture, ease out of uncaptioned parts of the route.
   // Leave deliberate timeline scrubs and the readable part of each scene alone.
   if(!reduced()&&!chapters.some(c=>destination>=c.first+.38&&destination<=c.last-.38)){
    const stop=destination>old
     ?chapters.find(c=>c.first+.38>destination)?.first+.49
     :chapters.slice().reverse().find(c=>c.last-.38<destination)?.last-.49
-   if(Number.isFinite(stop))settle=setTimeout(()=>{
+   if(Number.isFinite(stop))settle=setTimeout(function align(){
     if(viewer.open||playing||reduced())return
+    if(dragging){settle=setTimeout(align,115);return}
     const delta=Math.abs(stop-position)
     seek={from:position,to:stop,start:performance.now(),ms:clamp(delta*272,290,1140)}
     destination=stop;invalidate()
-   },265)
+   },188)
   }
  },{passive:true})
  for(let name of ['wheel','touchstart'])window.addEventListener(name,e=>{if(!viewer.open&&!e.target.closest('button,input,a'))haltMotion()},{passive:true})
- let width=innerWidth,height=innerHeight
+ window.addEventListener('touchstart',()=>{dragging=true},{passive:true})
+ for(const name of ['touchend','touchcancel'])window.addEventListener(name,e=>{dragging=e.touches.length>0},{passive:true})
+ let width=innerWidth,height=innerHeight,resizeDelay
  window.addEventListener('resize',()=>{
-  if(width!==innerWidth||Math.abs(height-innerHeight)>140){width=innerWidth;height=innerHeight;measure()}
-  else {total=Math.max(1,root.scrollHeight-innerHeight);scene?.resize();invalidate()}
+  clearTimeout(resizeDelay)
+  resizeDelay=setTimeout(()=>{
+   if(width!==innerWidth||Math.abs(height-innerHeight)>140){width=innerWidth;height=innerHeight;measure()}
+   else {total=Math.max(1,root.scrollHeight-innerHeight);scene?.resize();invalidate()}
+  },136)
  })
  window.addEventListener('keydown',e=>{
   if(viewer.open||e.ctrlKey||e.metaKey||e.altKey)return
@@ -241,8 +244,7 @@
  start()
 
 
- // Project index, close-up footage, and links. No project movies are requested
- // until the camera reaches their dock or the visitor opens a specific project.
+ // Full project media loads only on request. The dock has its own short previews.
  let filter='All',term='',returnToIndex=false,indexScroll=0,wasPlaying=false
  const el=(tag,content,cls)=>{
   const n=document.createElement(tag)
@@ -298,9 +300,13 @@
   if(item.tech?.length)article.append(el('h3','Built with'),el('p',item.tech.join(' · ')))
   const sources=[]
   if(item.id==='ad-studio')sources.push(['Handover','assets/handover.mp4'])
-  if(item.demo)sources.push(['Demo','../art/'+item.demo])
-  if(item.video)sources.push([item.type==='Game'?'Gameplay':'Recording','../art/'+item.video])
-  for(const [i,f] of item.stills.entries())sources.push([item.id==='pressureglass-taskkeel'?['The game','Agent roles','Taskkeel check'][i]:'Image '+(i+1),'../art/'+f])
+  if(item.id==='level-decoder'){
+   sources.push(['Difficulty','assets/curve.mp4'],['Compare sets','assets/comparison.mp4'],['Walkthrough','assets/analysis.mp4'])
+  }else{
+   if(item.demo)sources.push(['Demo','../art/'+item.demo])
+   if(item.video)sources.push([item.type==='Game'?'Gameplay':'Recording','../art/'+item.video])
+   for(const [i,f] of item.stills.entries())sources.push([item.id==='pressureglass-taskkeel'?['The game','Agent roles','Taskkeel check'][i]:'Image '+(i+1),'../art/'+f])
+  }
   const screen=el('div',null,'media'),gallery=el('div',null,'gallery')
   function select(i){
    const [label,url]=sources[i]
@@ -308,8 +314,11 @@
    if(url.endsWith('.mp4')){
     const movie=el('video');movie.controls=true;movie.muted=true;movie.loop=true;movie.playsInline=true
     movie.setAttribute('aria-label',item.title+' '+label)
-    movie.poster='../art/'+item.stills[0];movie.src=url
-    movie.onerror=()=>{if(movie.hasAttribute('src'))select(sources.length-1)}
+    movie.poster=item.id==='level-decoder'?(i===1?'assets/comparison.webp':'assets/curve.webp'):'../art/'+item.stills[0]
+    movie.src=url
+    movie.onerror=()=>{if(!movie.hasAttribute('src'))return
+     if(item.id==='level-decoder'){movie.controls=false;movie.removeAttribute('src');movie.load()}
+     else select(sources.length-1)}
     screen.append(movie);if(!rm.matches)movie.play().catch(()=>{})
    }else{
     const img=el('img');img.alt=item.title+', '+label;img.src=url;screen.append(img)
@@ -322,7 +331,7 @@
    figure.append(gallery)
   }
   wrap.append(figure,article);contents.append(wrap)
-  select(id==='pressureglass-taskkeel'&&active===9?2:0)
+  select(id==='pressureglass-taskkeel'&&chapters[active].id==='taskkeel'?2:id==='level-decoder'&&chapters[active].id==='inspect'?1:0)
  }
  function library(category='All',returning=false){
   showViewer();filter=category
@@ -341,7 +350,7 @@
    if(!items.length)results.append(el('p','No matches. Try another title or category.'))
    for(const item of items){
     const btn=button('',()=>detail(item.id,true)),image=el('img')
-    image.loading='lazy';image.alt='';image.src='../art/'+item.stills[0]
+    image.loading='lazy';image.alt='';image.src=item.id==='level-decoder'?'assets/curve.webp':'../art/'+item.stills[0]
     btn.append(image,el('b',item.title),el('small',[item.type,item.status,item.year].filter(Boolean).join('  /  ')))
     results.append(btn)
    }

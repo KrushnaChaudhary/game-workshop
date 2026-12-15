@@ -1,37 +1,66 @@
 // Single continuous tabletop scene, with time in seconds along the camera path.
 async function createHarbor(THREE){
-const board='assets/board.webp',pressureShot='../art/pressureglass-taskkeel-0.webp',golfShot='../art/mini-golf-0.webp'
-const media=['aqua-jam','color-block-rush','lift-off','handover'].map((name,i)=>({
- movie:(i===3?'assets/':'../art/')+name+'.mp4',
- still:i===3?'assets/jelly.webp':'../art/'+name+'-0.webp'
+const pressureShot='../art/pressureglass-taskkeel-0.webp',golfShot='../art/mini-golf-0.webp'
+const media=['aqua-jam','color-block-rush','lift-off','handover','pack-it-shut','float-out','paint-by-logic'].map((name,i)=>({
+ movie:i===0?'assets/aqua-loop.mp4':(i>=3?'assets/':'../art/')+name+'.mp4',
+ still:i===3?'assets/jelly.webp':'assets/'+name+'.webp'
 }))
 const row=[0.2653,0.2735,0.2735,0.2776,0.2816,0.2816,0.2816,0.2816,0.2857,0.2939,0.2939,0.2939,0.2939,0.302,0.3061,0.3143,0.3224,0.3347,0.3388,0.3388,0.3429,0.3429,0.3429,0.3429,0.3388,0.3388,0.3429,0.351,0.3551,0.3633,0.3714,0.3796,0.3837,0.3918,0.3959,0.4041,0.4082,0.4122,0.4122,0.4163,0.4163,0.4245,0.4245,0.4327,0.4367,0.4408,0.4449,0.4449,0.449,0.4531,0.4571,0.4612,0.4612,0.4612,0.4612,0.4612,0.4653,0.4653,0.4694,0.4735,0.4735,0.4776,0.4816,0.4939,0.498,0.498,0.4939,0.4939,0.498,0.498,0.498,0.498,0.498,0.4898,0.4898,0.4857,0.4857,0.4898,0.4939,0.498,0.498,0.5061,0.5102,0.5143,0.5184,0.5224,0.5265,0.5265,0.5306,0.5306,0.5306,0.5347,0.5347,0.5347,0.5388,0.5429,0.5469,0.5551,0.5551,0.5592,0.5633,0.5633,0.5673,0.5714,0.5755,0.5796,0.5755,0.5755,0.5755,0.5796,0.5796,0.5837,0.5878,0.5878,0.5918,0.5959,0.5959,0.6,0.6041,0.6082,0.6082,0.6122,0.6163,0.6245,0.6245,0.6245,0.6245,0.6245,0.6286,0.6286,0.6286,0.6327,0.6327,0.6327,0.6327,0.6286,0.6286,0.6286,0.6286,0.6286,0.6286,0.6327,0.6327,0.6367,0.6327,0.6327,0.6327,0.6327,0.6327,0.6367,0.6449,0.649,0.6449,0.6408,0.6367,0.6367,0.6367,0.6408,0.6449,0.6449,0.6449,0.6408,0.6367,0.6367,0.6367,0.6408,0.6408,0.6408,0.6408,0.6408,0.6408,0.6449,0.6449,0.6449,0.649,0.649,0.649,0.6449,0.6449,0.6408,0.6408,0.6408,0.6408,0.6408,0.6408,0.6449,0.6449,0.6449,0.6449,0.6408,0.6408,0.6367,0.6408,0.6449,0.649,0.649,0.6531,0.6531,0.6531,0.6531,0.6531,0.6612,0.6653,0.6694,0.6653,0.6653,0.6612,0.6571,0.6531,0.6531,0.6571,0.6571,0.6612,0.6612,0.6571,0.6531,0.6531,0.6571,0.6612,0.6612,0.6612,0.6612,0.6612,0.6612,0.6612,0.6653,0.6653,0.6694,0.6653,0.6653,0.6612,0.6612,0.6653,0.6612,0.6612,0.6571,0.6571,0.6612,0.6612,0.6653,0.6694,0.6694,0.6653,0.6653,0.6694,0.6694,0.6735,0.6776,0.6776,0.6816,0.6857,0.6857,0.6857,0.6857,0.6857,0.6898,0.6898,0.6898,0.6898,0.6857,0.6857,0.6898,0.6939,0.702,0.7061,0.7143,0.7143,0.7143,0.7143,0.7102,0.7102,0.7061,0.7061,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7143,0.7143,0.7143,0.7102,0.7102,0.7143,0.7143,0.7184,0.7143,0.7184,0.7184,0.7224,0.7265,0.7224,0.7224,0.7224,0.7224,0.7184,0.7184,0.7184,0.7184,0.7143,0.7143,0.7143,0.7184,0.7184,0.7224,0.7224,0.7224,0.7184,0.7184,0.7184,0.7143,0.7143,0.7143,0.7102,0.7102,0.7102,0.7143,0.7143,0.7102,0.7102,0.7061,0.702,0.698,0.702,0.702,0.7061,0.7061,0.7102,0.7061,0.7061,0.7061,0.7061,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7143,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7061,0.7061,0.702,0.7102,0.7143,0.7184,0.7224,0.7265,0.7306,0.7347,0.7347,0.7347,0.7306,0.7265,0.7224,0.7224,0.7224,0.7224,0.7224,0.7184,0.7184,0.7224,0.7265,0.7265,0.7265,0.7265,0.7224,0.7224,0.7224,0.7184,0.7184,0.7184,0.7184,0.7143,0.7143,0.7143,0.7184,0.7224,0.7224,0.7224,0.7224,0.7224,0.7224,0.7224,0.7224,0.7224,0.7224,0.7224,0.7184,0.7224,0.7224,0.7265,0.7265,0.7265,0.7265,0.7265,0.7265,0.7265,0.7306,0.7306,0.7306,0.7306,0.7306,0.7347,0.7347,0.7347,0.7347,0.7388,0.7388,0.7429,0.751,0.7592,0.7592,0.7633,0.7633,0.7633,0.7633,0.7633,0.7633,0.7633,0.7673,0.7633,0.7633,0.7673,0.7714,0.7755,0.7796,0.7837,0.7878,0.7918,0.7918,0.7918,0.7918,0.7878,0.7878,0.7918,0.7959,0.7959,0.7959,0.7918,0.7959,0.7959,0.7918,0.7918,0.7918,0.7918,0.7959,0.8,0.8,0.7918,0.7878,0.7878,0.7918,0.7918,0.7918,0.7918,0.7918,0.7918,0.7918,0.7878,0.7878,0.7878,0.7837,0.7837,0.7796,0.7755,0.7755,0.7714,0.7673,0.7633,0.7551,0.751,0.7469,0.7469,0.7469,0.7429,0.7429,0.7388,0.7388,0.7388,0.7388,0.7347,0.7347,0.7265,0.7224,0.7184,0.7143,0.7102,0.7102,0.7102,0.7102,0.7102,0.7061,0.702,0.702,0.702,0.702,0.702,0.7061,0.7102,0.7184,0.7184,0.7184,0.7143,0.7061,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.702,0.698,0.6939,0.6939,0.6939,0.702,0.7061,0.7102,0.7143,0.7184,0.7184,0.7224,0.7224,0.7265,0.7265,0.7265,0.7265,0.7306,0.7388,0.7429,0.7469,0.751,0.7551,0.7592,0.7592,0.7592,0.7592,0.7551,0.7551,0.7551,0.7551,0.7551,0.7551,0.7551,0.7551,0.7551,0.7551,0.751,0.7469,0.7429,0.7429,0.7469,0.751,0.751,0.751,0.7551,0.7592,0.7592,0.7592,0.7592,0.7633,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7714,0.7755,0.7837,0.7878,0.7837,0.7837,0.7796,0.7755,0.7755,0.7714,0.7755,0.7755,0.7714,0.7714,0.7714,0.7714,0.7714,0.7714,0.7673,0.7633,0.7592,0.7551,0.751,0.751,0.7429,0.7429,0.7429,0.7429,0.7429,0.7429,0.7429,0.7429,0.751,0.751,0.7469,0.7429,0.7429,0.7469,0.751,0.7551,0.7592,0.7592,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7633,0.7633,0.7592,0.7592,0.7592,0.7592,0.7592,0.7592,0.7592,0.7633,0.7592,0.7551,0.7551,0.751,0.751,0.751,0.751,0.751,0.751,0.7551,0.7551,0.7551,0.751,0.751,0.7551,0.7592,0.7592,0.7673,0.7673,0.7673,0.7714,0.7714,0.7714,0.7755,0.7755,0.7755,0.7796,0.7755,0.7714,0.7714,0.7714,0.7755,0.7755,0.7755,0.7755,0.7755,0.7755,0.7714,0.7714,0.7673,0.7673,0.7673,0.7714,0.7673,0.7673,0.7673,0.7633,0.7633,0.7633,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7633,0.7592,0.7633,0.7673,0.7673,0.7673,0.7714,0.7714,0.7755,0.7755,0.7755,0.7714,0.7673,0.7714,0.7714,0.7714,0.7714,0.7714,0.7714,0.7714,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7673,0.7592,0.7592,0.7592,0.7592,0.7592,0.7592,0.7551,0.751,0.7469,0.7429,0.7388,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7306,0.7306,0.7306,0.7265,0.7265,0.7265,0.7224,0.7224,0.7224,0.7224,0.7184,0.7143,0.7102,0.7102,0.7143,0.7143,0.7143,0.7143,0.7184,0.7224,0.7224,0.7224,0.7224,0.7224,0.7184,0.7143,0.7102,0.7102,0.7102,0.7102,0.7102,0.7102,0.7061,0.702,0.7061,0.7061,0.7102,0.7061,0.7061,0.7061,0.7061,0.7061,0.7102,0.7102,0.7102,0.7143,0.7143,0.7184,0.7184,0.7184,0.7184,0.7102,0.7061,0.702,0.702,0.702,0.7102,0.7143,0.7143,0.7143,0.7184,0.7224,0.7224,0.7265,0.7306,0.7306,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7347,0.7306,0.7306,0.7265,0.7265,0.7265,0.7306,0.7306,0.7306,0.7306,0.7306,0.7306,0.7306,0.7347,0.7388,0.7429,0.751,0.7551,0.7551,0.7592,0.7633,0.7633,0.7592,0.7592,0.7592,0.7633,0.7673,0.7673,0.7714,0.7714,0.7673,0.7673,0.7673,0.7755,0.7755,0.7796,0.7837,0.7837,0.7796,0.7755,0.7714,0.7673,0.7633,0.7592,0.7592,0.7551,0.7592,0.7633,0.7673,0.7714,0.7755,0.7714,0.7714,0.7714,0.7755,0.7755,0.7755,0.7755,0.7796,0.7796,0.7796,0.7837,0.7837,0.7878,0.7918,0.7918,0.7959,0.8,0.8041,0.8082,0.8041,0.8041,0.8,0.8,0.7959,0.7959,0.7959,0.7959,0.7959,0.7959,0.7959,0.7959,0.7918,0.7918,0.7878,0.7755,0.7755,0.7755,0.7755,0.7796,0.7796,0.7796,0.7755,0.7755,0.7755,0.7796,0.7837,0.7878,0.7918,0.7918,0.7959,0.7959,0.7959,0.7959,0.7918,0.7918,0.7918,0.7918,0.7918,0.7918,0.7918,0.7878,0.7878,0.7878,0.7878,0.7878,0.7918,0.7959,0.7959,0.7918,0.7837,0.7755,0.7714,0.7714,0.7714,0.7714,0.7796,0.7837,0.7878,0.7918,0.7878,0.7837,0.7796,0.7796,0.7837,0.7837,0.7878,0.7878,0.7878,0.7878,0.7878,0.7878,0.7918,0.7918,0.7959,0.7959,0.7959,0.7918,0.7878,0.7918,0.7959,0.7959,0.7959,0.8,0.8,0.8,0.8041,0.8041,0.8082,0.8082,0.8082,0.8082,0.8082,0.8082,0.8122,0.8163,0.8204,0.8204,0.8245,0.8286,0.8286,0.8327,0.8327,0.8367,0.8367,0.8367,0.8408,0.8408,0.8408,0.8408,0.8408,0.8408,0.8367,0.8327,0.8327,0.8245,0.8204,0.8245,0.8286,0.8286,0.8286,0.8286,0.8245,0.8245,0.8204,0.8245,0.8286,0.8367,0.8449,0.849,0.849,0.8408,0.8367,0.8367,0.8367,0.8408,0.8367,0.8367,0.8327,0.8327,0.8327,0.8327,0.8327,0.8327,0.8327,0.8327,0.8286,0.8286,0.8286,0.8245,0.8204,0.8163,0.8122,0.8082,0.8082,0.8163,0.8163,0.8163,0.8122,0.8122,0.8082,0.8082,0.8082,0.8082,0.8122,0.8122,0.8163,0.8163,0.8163,0.8163,0.8163,0.8204,0.8245,0.8245,0.8245,0.8204,0.8204,0.8163,0.8163,0.8204,0.8245,0.8245,0.8245,0.8245]
 const T=THREE,P=Math.PI,Q=P*2,H=P/2,clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),step=(a,b,t)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},mix=(a,b,t)=>a+(b-a)*t,V=(...a)=>new T.Vector3(...a)
+// Fetch the six stills in parallel while the renderer and geometry are prepared.
+const stills=new T.TextureLoader()
+const skyReady=stills.loadAsync('assets/daylight.webp')
+const posters=Promise.all([...media.map(s=>s.still),pressureShot,golfShot].map(url=>stills.loadAsync(url).then(m=>{
+ m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;return m
+})))
+const yieldFrame=()=>new Promise(resolve=>setTimeout(resolve,0))
 let seed=643289
 const rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.13,142),canvas=document.querySelector('#film')
+// Size the canvas before WebGL allocates the first drawing buffer.
+const mobileGpu=matchMedia('(pointer:coarse)').matches, shadowSize=mobileGpu?1536:3072
+let portrait=false
+function viewport(){
+ const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
+ portrait=w/h<.97
+ const dpr=Math.min(devicePixelRatio,mobileGpu?1.86:2,Math.sqrt((mobileGpu?1024000:2350000)/(w*h)))
+ return [Math.round(w*dpr),Math.round(h*dpr)]
+}
+;[canvas.width,canvas.height]=viewport()
+await yieldFrame()
 const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
 renderer.setClearColor(0xffedd3);renderer.outputColorSpace=T.SRGBColorSpace
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
-scene.background=new T.Color(0xffecd2);scene.fog=new T.Fog(0xffedd6,19,53)
+scene.background=new T.Color(0xffecd2);scene.fog=new T.Fog(0xffedd6,19,61)
 const root=new T.Group;scene.add(root)
 const bl=new T.HemisphereLight(0xfffaff,0xffceae,1.122);scene.add(bl)
 const sun=new T.DirectionalLight(0xffedd7,2.12);scene.add(sun,sun.target)
 sun.position.set(6,29,13);sun.target.position.set(19,0,-2)
 const sh=sun.shadow;Object.assign(sh.camera,{left:-21,right:21,bottom:-19,top:19,near:.4,far:85})
-const mobileGpu=matchMedia('(pointer:coarse)').matches, shadowSize=mobileGpu?1536:3072
-sh.mapSize.set(shadowSize,shadowSize);sh.normalBias=.016;sh.bias=-.000149;sh.camera.updateProjectionMatrix();sun.castShadow=true
+sh.mapSize.set(shadowSize,shadowSize);sh.normalBias=.016;sh.bias=-.00019;sh.camera.updateProjectionMatrix();sun.castShadow=true
+// Quantize in the plane of the shadow camera. The light direction must
+// stay constant even when the camera follows the tug along a diagonal.
+const light=V(-14,24,15),lightZ=light.clone().normalize()
+const lightX=V(0,1,0).cross(lightZ).normalize(),lightY=lightZ.clone().cross(lightX)
+function followSun(x){
+ const p=sun.target.position.set(x,0,-2)
+ for(const [axis,size] of [[lightX,42],[lightY,38]]){
+  const offset=p.dot(axis),pixel=size/shadowSize
+  p.addScaledVector(axis,Math.round(offset/pixel)*pixel-offset)
+ }
+ sun.position.copy(p).add(light)
+}
 const rim=new T.DirectionalLight(0xfff9e9,1.048);rim.position.set(5,6,-8);scene.add(rim)
 function texture(w,h,draw){
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h)
  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
 }
-const studio=texture(1024,512,(q,w,h)=>{
- let shade=q.createLinearGradient(0,0,0,h);for(const [s,c] of [[0,'#ffeed8'],[.32,'#897865'],[.44,'#6b625d'],[.54,'#211b22'],[.67,'#9a785c'],[1,'#625154']])shade.addColorStop(s,c)
- q.fillStyle=shade;q.fillRect(0,0,w,h)
- for(const [x,y,l,b] of [[20,55,70,190],[202,110,192,110],[452,85,38,138],[610,51,140,136],[860,130,101,92],[0,10,1024,37]]){q.fillStyle='#fffef9';q.fillRect(x,y,l,b)}
-})
-studio.mapping=T.EquirectangularReflectionMapping
+await yieldFrame()
+// Pre-filtered from the original studio lights once. No runtime PMREM
+// convolution or half-float render passes on the visitor's first scroll.
+const studio=await skyReady
+studio.mapping=T.CubeUVReflectionMapping;studio.flipY=false;studio.colorSpace=T.SRGBColorSpace
+studio.minFilter=T.LinearFilter;studio.generateMipmaps=false
 scene.environment=studio;scene.environmentIntensity=.596
 const mat=(col,rough=.39,metal=.02,more={})=>new T.MeshStandardMaterial({color:col,metalness:metal,roughness:rough,...more})
 const simple=c=>new T.MeshBasicMaterial({color:c})
@@ -40,6 +69,7 @@ const red=mat(0xd7230d,.306),redD=mat(0x98190a),tomato=mat(0xff5a2c),yellow=mat(
 const rubber=mat(0x252238,.56),navy=mat(0x10204c),black=mat(0x101931,.27),bark=mat(0x8c4421,.71),grass=mat(0x84b834,.79),field=mat(0x58a23c,.76),lit=simple(0xfff3ac)
 const greens=[0x367934,0x589634,0x549f33,0x8fbe28,0x206139].map(c=>mat(c,.71))
 const rocks=[0xeecaa0,0xffecd5,0xe7cfba,0xe2b894].map(c=>mat(c,.83))
+await yieldFrame()
 const fleece=texture(256,256,(q,w,h)=>{
  q.fillStyle='#ecf1eb';q.fillRect(0,0,w,h)
  let v=939;const r=()=>(v=(v*16807)%2147483647)/2147483647
@@ -71,6 +101,40 @@ function add(g,shape,m,x,y,z,w=1,h=1,d=1,a=0,b=0,c=0,cast=true){
  if(!savings.has(key))savings.set(key,{g,shape,m,cast,parts:[]})
  savings.get(key).parts.push(obj.matrix.clone())
 }
+// Cull individual instances inside the large foliage batches. Bounds include
+// the full footprint of each shadow, even if its caster is just offscreen.
+const batches=[],frustum=new T.Frustum(),projection=new T.Matrix4()
+function trackInstances(mesh,shape,transforms){
+ const vertexCount=shape.index?.count??shape.attributes.position.count
+ if(vertexCount*transforms.length<2500)return
+ if(!shape.boundingBox)shape.computeBoundingBox()
+ const items=transforms.map(matrix=>{
+  const bounds=shape.boundingBox.clone().applyMatrix4(matrix)
+  const y=Math.max(0,bounds.max.y)
+  bounds.max.x+=14*y/24+.05;bounds.min.z-=15*y/24+.05
+  return {matrix,bounds}
+ })
+ batches.push({mesh,items,order:new Int32Array(items.length).fill(-1)})
+}
+function cull(){
+ cam.updateMatrixWorld()
+ frustum.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+ for(const {mesh,items,order} of batches){
+  let count=0,changed=false
+  for(let i=0;i<items.length;i++){
+   const item=items[i]
+   if(!frustum.intersectsBox(item.bounds))continue
+   if(mesh.isInstancedMesh&&order[count]!==i){
+    mesh.setMatrixAt(count,item.matrix)
+    order[count]=i;changed=true
+   }
+   count++
+  }
+  if(changed)mesh.instanceMatrix.needsUpdate=true
+  if(mesh.isInstancedMesh)mesh.count=count
+  mesh.visible=count>0
+ }
+}
 function bake(){
  // Fold stationary subassemblies into their local bay so props retain depth at grazing angles.
  const bins=new Map();root.updateMatrixWorld(true)
@@ -87,6 +151,7 @@ function bake(){
   let o=mm.length>1?new T.InstancedMesh(shape,m,mm.length):new T.Mesh(shape,m)
   if(mm.length>1){mm.forEach((v,i)=>o.setMatrixAt(i,v));o.computeBoundingSphere()}else o.matrix.copy(mm[0])
   o.matrixAutoUpdate=false;o.castShadow=cast;o.receiveShadow=true;v.add(o)
+  if(v===root)trackInstances(o,shape,mm)
  }
  savings.clear()
 }
@@ -139,18 +204,29 @@ const ground=mat(0xffe5c5,.98)
 object(root,quad,ground,0,-.01,0,310,280,1,-H,0,0,false)
 const waterY=1.19,half=1.64
 const tide=x=>1.97+1.56*Math.sin(x*.419-.37)+.6*Math.sin(x*.793+.1)
-const river=x=>mix(tide(x),tide(x-92),step(79,85,x))
+// Seven more arch spans accommodate a second row of three cabinets.
+const extension=7*2.26
+const dockX=x=>x>22?x+extension:x
+const river=x=>{
+ const local=x-extension*step(20.25,22.9+extension,x)
+ return mix(tide(local),tide(local-92),step(79,85,local))
+}
 const slope=x=>(river(x+.005)-river(x-.005))*100
 function ribbon(offset,height,width,rise,material,water=false){
- const vertices=[],uv=[],ix=[],n=1234
+ const vertices=[],uv=[],ix=[],n=1380
  for(let i=0;i<=n;i++){
-  const x=-26+143*i/n,z=river(x)
+  const x=-26+(143+extension)*i/n,z=river(x)
   for(let j=0;j<2;j++){
-   vertices.push(x,height+rise*j,z+offset+width*j);uv.push(x,j)
+   // Leave an actual inlet through the rear coping under both spillways.
+   const dx=Math.min(Math.abs(x-1.772),Math.abs(x-93.772-extension))
+   const cut=offset<0&&width<1&&!water ? .376*(1-step(.996,1.094,dx)):0
+   vertices.push(x,height+rise*j-cut,z+offset+width*j);uv.push(x,j)
   }
   if(i){let a=i*2;ix.push(a-2,a-1,a,a-1,a+1,a)}
  }
- const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(vertices,3));o.setAttribute('uv',new T.Float32BufferAttribute(uv,2));o.setIndex(ix);o.computeVertexNormals()
+ const o=new T.BufferGeometry()
+ if(water)o.setAttribute('flow',new T.Float32BufferAttribute(new Float32Array(vertices.length/3),1))
+ o.setAttribute('position',new T.Float32BufferAttribute(vertices,3));o.setAttribute('uv',new T.Float32BufferAttribute(uv,2));o.setIndex(ix);o.computeVertexNormals()
  material.side=T.DoubleSide
  let k=object(root,o,material,0,0,0,1,1,1,0,0,0,!water)
  return k
@@ -158,20 +234,28 @@ function ribbon(offset,height,width,rise,material,water=false){
 // World-space ripples travel along the current. Parts of the waves cluster into
 // a refracted pattern on the riverbed, with a softer reflected sky above it.
 const waterM=new T.ShaderMaterial({
- uniforms:{t:{value:0},boat:{value:V()}},
+ uniforms:{t:{value:0},boat:{value:V()},farMouth:{value:93.772+extension}},
  vertexShader:`
+ attribute float flow;
+ varying float stream;
  varying vec2 v;
  varying vec3 point;
+ uniform float t;
  void main(){
+   stream=flow;
    v=uv;
    point=(modelMatrix*vec4(position,1.)).xyz;
+   float curve=clamp(-v.x,0.,1.);
+   point.y+=.029*sin(curve*3.14159)*sin(v.y*46.+t*3.3+v.x*8.)*stream;
    gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
  }`,
  fragmentShader:`
  varying vec2 v;
  varying vec3 point;
+ varying float stream;
  uniform float t;
  uniform vec3 boat;
+ uniform float farMouth;
  vec2 waves(vec2 p){
    vec2 a=vec2(0.0);
    a+=vec2(.94,.35)*sin(dot(p,vec2(4.15,1.52))-t*1.46+sin(p.y*4.1+t*.5))*.37;
@@ -186,13 +270,15 @@ const waterM=new T.ShaderMaterial({
    vec2 p=vec2(v.x,v.y*3.25);
    vec2 d=waves(p);
    vec3 eye=normalize(cameraPosition-point);
+   float plunge=stream*smoothstep(-.12,.98,-v.x);
    float behind=boat.x-point.x;
    float trail=abs((v.y-.5)*3.25);
-   float reach=smoothstep(-1.3,.65,behind)*(1.-smoothstep(2.2,5.3,behind));
+   float reach=(1.-stream)*smoothstep(-1.3,.65,behind)*(1.-smoothstep(2.2,5.3,behind));
    float crest=trail-.59-.18*behind;
    float froth=reach*(1.-smoothstep(.015,.22,abs(crest+d.x*.177)));
    d+=.24*reach*vec2(sin(crest*25.-t*3.66),cos(crest*18.-t*2.86));
-   vec3 N=normalize(vec3(d.x*.63,1.,d.y*.76));
+   vec3 N=normalize(vec3(mix(d.x,d.y,stream)*.63,1.-plunge*.67,
+                     mix(d.y*.76,d.x*.52,stream)+plunge));
    vec3 R=reflect(-eye,N);
    float grazing=pow(1.-max(0.,dot(eye,N)),3.);
    vec2 b=p*vec2(1.2,1.6)+d*.73;
@@ -214,6 +300,33 @@ const waterM=new T.ShaderMaterial({
    float shadow=1.-smoothstep(.77,1.76,length((point.xz-boat.xz)*vec2(.72,1.)));
    col*=1.-.56*shadow;
    col=mix(col,vec3(.825,.936,.979),froth*.91);
+   // Carry the upper current over the curved lip. The crest, streaks and
+   // spray all use the channel's coordinates rather than a waterfall decal.
+   if(stream>.5){
+    float flowTime=v.x+t*1.85;
+    float thread=v.y*58.+.45*sin(flowTime*4.+v.y*20.)+.19*sin(t*5.+v.y*84.);
+    float strands=.52+.27*sin(thread)+.21*sin(2.39*thread+v.x);
+    float ribbons=smoothstep(.38,.938,strands+.12*sin(flowTime*8.));
+    float lip=1.-smoothstep(-.36,.32,v.x);
+    float streak=lip*smoothstep(.12,.95,ribbons+.23*sin(flowTime*8.+thread*.207));
+    vec3 crest=mix(vec3(.012,.235,.58),vec3(.107,.756,.898),strands);
+    col=mix(col,crest,lip*.67);
+    col=mix(col,vec3(.78,.964,1.),.81*streak);
+    col+=vec3(.09,.2,.23)*lip*(1.-smoothstep(.0,.088,bank));
+    col=mix(col,vec3(.88,.98,1.),smoothstep(.68,1.,-v.x+.11*strands));
+   }else{
+    float dx=min(abs(point.x-1.772),abs(point.x-farMouth));
+    if(dx<2.5&&v.y<.72){
+     float across=max(0.,dx-.82);
+     float dist=length(vec2(across,(v.y*3.28-.304)*.942));
+     float noise=.047*sin(21.*p.x+3.*t)+.066*d.x;
+     float frothy=1.-smoothstep(.132,.429,dist+noise);
+     float ripple=sin((dist+noise)*21.-t*6.);
+     float splash=(1.-smoothstep(.28,1.48,dist))*smoothstep(.35,.96,ripple);
+     col=mix(col,vec3(.149,.807,.969),.47*splash+.22*frothy);
+     col=mix(col,vec3(.91,.989,1.),frothy*(.75+.19*d.x)+.28*splash);
+    }
+   }
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
  }`})
@@ -224,13 +337,15 @@ for(let s of [-1,1]){
  ribbon(rim+s*.103,.96,0,.364,royal)
  ribbon(rim+s*.089,.85,0,.17,maple);ribbon(rim+s*.101,1.248,0,.036,sky)
 }
-ribbon(-half,.925,half*2,0,milk)
+// Continuous apron covers the chord gaps between successive curved arches.
+ribbon(-half-.086,.925,half*2+.172,0,milk)
+for(const side of [-1,1])ribbon(side*(half+.085),.748,0,.199,milk)
 function archShape(w,h){
  let a=new T.Shape(),r=w*.318,u=h*.16
  a.moveTo(-w/2,0);a.lineTo(-r,0);a.lineTo(-r,u);a.absellipse(0,u,r,h*.631,P,0,true);a.lineTo(r,0);a.lineTo(w/2,0);a.lineTo(w/2,h);a.lineTo(-w/2,h);a.closePath();return a
 }
 const archMesh=new T.ExtrudeGeometry(archShape(2.24,.91),{depth:1.9,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:16});archMesh.translate(0,0,-.95)
-for(let n=-9;n<49;n++){
+for(let n=-9;n<56;n++){
  const x=n*2.26
  const a=archMesh.clone(),p=a.attributes.position
  for(let j=0;j<p.count;j++)p.setZ(j,p.getZ(j)*1.806+river(x+p.getX(j)))
@@ -269,9 +384,24 @@ function crownGeometry(variant) {
   n.setXYZ(i,out.x,out.y,out.z)
  }
  mesh.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- return mesh
+ // Adjacent triangles in an icosahedron share the same displaced point,
+ // normal and vertex colour. Index them once instead of shading six copies.
+ const copy=new T.BufferGeometry(),index=[],unique=new Map(),used=[]
+ for(let i=0;i<p.count;i++){
+  const k=[p.getX(i),p.getY(i),p.getZ(i)].join(',')
+  if(!unique.has(k)){unique.set(k,used.length);used.push(i)}
+  index.push(unique.get(k))
+ }
+ for(const [name,src] of Object.entries(mesh.attributes)){
+  const attr=new T.Float32BufferAttribute(new Float32Array(used.length*src.itemSize),src.itemSize)
+  used.forEach((id,k)=>attr.copyAt(k,src,id))
+  copy.setAttribute(name,attr)
+ }
+ copy.setIndex(index)
+ return copy
 }
-const crowns=[0,1,2].map(crownGeometry)
+const crowns=[]
+for(let i=0;i<3;i++){crowns.push(crownGeometry(i));await yieldFrame()}
 const fir=new T.LatheGeometry([[0,.008],[.77,.011],[.919,.046],[.985,.093],[1,.153],[.948,.271],[.781,.477],[.57,.707],[.296,.918],[.136,.989],[0,1]].map(a=>new T.Vector2(...a)),28)
 function tree(g,x,y,z,s,conifer=false){
  const a=group(g,x,y,z);a.scale.setScalar(s)
@@ -357,7 +487,7 @@ function house(g,x,z,s,m){
 }
 house(island(4.5,-3.194,1.99,.959),0,.12,.849,red)
 for(let [x,z,r] of [[-6.4,5.7,2.05],[.524,9.412,1.504],[12.25,5.638,1.729],[20.61,9.647,1.587],[29.28,6.08,1.328],[37.636,6.695,1.68],[47.24,8.472,2.448],[53.85,-12.1,2.98],[28,-13,3.3],[8.6,-13,3.67],[19.53,-12.48,3.017],[39.83,-13.16,3.152],[50.91,-11.6,2.333]]){
- let g=island(x,z,r,.62+r*.234)
+ let g=island(dockX(x),z,r,.62+r*.234)
  if(r>2&&x!==55.18)house(g,0,.28,.846,x%2>1?red:blue)
  else tree(g,-.13,0,0,.877,true)
 }
@@ -393,7 +523,7 @@ function bridge(x){
   }
  }
 }
-bridge(3.53);bridge(22.905)
+bridge(3.53);bridge(dockX(22.905))
 const boat=pivot(root)
 function hull(m,y,h,s){
  const a=new T.Shape()
@@ -428,34 +558,50 @@ const foam=[],puffs=[]
 for(let i=0;i<44;i++)foam.push(object(boat,bead,white,0,0,0,1,1,1,0,0,0,false))
 for(let i=0;i<4;i++)puffs.push(object(boat,sphere,white,0,0,0,1,1,1,0,0,0,false))
 const buoys=[]
-for(let j=0;j<53;j++){
+for(let j=0;j<61;j++){
  let x=-9+j*2.04
- if(Math.abs(x-3.53)<1||Math.abs(x-22.9)<1||Math.abs(x-53.51)<1||Math.abs(x-85.4)<1)continue
+ if(Math.abs(x-3.53)<1||Math.abs(x-dockX(22.9))<1||Math.abs(x-dockX(53.51))<1||Math.abs(x-dockX(85.4))<1)continue
  let b=pivot(root,x,waterY,river(x)+1.262*(j%2?1:-1));buoys.push(b)
  ball(b,yellow,0,.045,0,.42,.444,.42);tor(b,milk,0,.076,0,.217,.028,true)
  cyl(b,gold,0,.291,0,.027,.137);tor(b,metal,0,.398,0,.072,.023)
 }
 
 // Projector media stay in their original aspect ratios at every camera angle.
-const clips=[]
-async function movie(id,uri,poster){
+const images=await posters,pressureTex=images.at(-2),golfTex=images.at(-1)
+const clips=media.map(({movie},id)=>{
  const v=document.createElement('video')
- v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';v.disablePictureInPicture=true;v.setAttribute('playsinline','');v.src=uri
- const tex=new T.VideoTexture(v);tex.colorSpace=T.SRGBColorSpace;tex.minFilter=T.LinearFilter
- const img=await new T.TextureLoader().loadAsync(poster)
- img.colorSpace=T.SRGBColorSpace
- clips[id]={v,tex,img,id,materials:[],on:false}
+ v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true
+ v.setAttribute('playsinline','')
+ const tex=new T.VideoTexture(v);tex.colorSpace=T.NoColorSpace;tex.minFilter=T.LinearFilter
+ return {v,tex,img:images[id],movie,id,on:false,ready:false,starting:false,blend:0,
+  uniforms:{poster:{value:images[id]},frame:{value:images[id]},live:{value:0}}}
+})
+// Posters are sRGB textures (hardware decoded). Browser video samples are
+// already encoded. Convert those once here, before mixing in linear light.
+function videoSurface(uniforms){
+ return new T.ShaderMaterial({uniforms,
+  vertexShader:`varying vec2 coord;
+   void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 coord;
+   uniform sampler2D poster,frame;
+   uniform float live;
+   void main(){
+    vec3 col=texture2D(poster,coord).rgb;
+    if(live>0.){
+     vec3 v=texture2D(frame,coord).rgb;
+     vec3 linear=mix(v/12.92,pow((v+.055)/1.055,vec3(2.4)),step(vec3(.04045),v));
+     col=mix(col,linear,live);
+    }
+    gl_FragColor=vec4(col,1.);
+    #include <colorspace_fragment>
+   }`})
 }
-await Promise.all(media.map((s,i)=>movie(i,s.movie,s.still)))
-const levelImage=await new T.TextureLoader().loadAsync(board)
-levelImage.colorSpace=T.SRGBColorSpace
 function mural(g,x,y,z,w,h,r,map,crop=[0,0,1,1],video=null){
  const a=new T.Shape(),X=w*.5,Y=h*.5
  a.moveTo(-X+r,-Y);a.lineTo(X-r,-Y);a.quadraticCurveTo(X,-Y,X,-Y+r);a.lineTo(X,Y-r);a.quadraticCurveTo(X,Y,X-r,Y);a.lineTo(-X+r,Y);a.quadraticCurveTo(-X,Y,-X,Y-r);a.lineTo(-X,-Y+r);a.quadraticCurveTo(-X,-Y,-X+r,-Y)
  const shape=new T.ShapeGeometry(a,12),p=shape.attributes.position,uv=shape.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,crop[0]+(p.getX(i)/w+.5)*crop[2],1-crop[1]-(.5-p.getY(i)/h)*crop[3])
- let m=new T.MeshBasicMaterial({map})
- if(video)video.materials.push(m)
+ const m=video?videoSurface(video.uniforms):new T.MeshBasicMaterial({map})
  return object(g,shape,m,x,y,z,1,1,1,0,0,0,false)
 }
 function sign(g,x,y,z,w,h,t,col='#fff3d5',weight=800){
@@ -466,7 +612,7 @@ function sign(g,x,y,z,w,h,t,col='#fff3d5',weight=800){
  return object(g,quad,m,x,y,z,w,h,1,0,0,0,false)
 }
 function pier(x,z,w,d,c=maple){
- let g=group(root,x,0,z);pool(g,0,.001,0,w*1.45,d*1.53)
+ let g=group(root,dockX(x),0,z);pool(g,0,.001,0,w*1.45,d*1.53)
  box(g,planks,0,1.137,0,w,.365,d,.119)
  let n=Math.round(w/.444)
  for(let i=0;i<n;i++)box(g,i%5===0?wood:c,w*((i+.5)/n-.5),1.38,0,w/n-.012,.191,d+.046,.028)
@@ -507,7 +653,7 @@ function crane(g,x,z,h){
  crate(boom,1.951,.661,0,.582,yellow)
 }
 function cabinet(parent,x,z,m,k,label,ang=0){
- const isAd=k>=3,a=group(parent,x,0,z);a.rotation.y=ang
+ const isAd=k===3||k===4,a=group(parent,x,0,z);a.rotation.y=ang
  pool(a,0,0,0,5.01,3.134)
  box(a,m,0,.391,0,3.837,.76,1.811,.175)
  box(a,navy,0,.091,0,3.566,.184,1.73,.069)
@@ -518,7 +664,7 @@ function cabinet(parent,x,z,m,k,label,ang=0){
  box(b,m,0,0,-.13,3.773,6.222,.759,.318)
  box(b,white,0,0,.114,3.562,6.011,.356,.16)
  box(b,navy,0,0,.206,3.391,5.847,.231,.114)
- const clip=clips[isAd?3:k],crop=k===3?[114/1280,99/720,302/1280,536/720]:k===4?[864/1280,99/720,301/1280,536/720]:undefined
+ const clip=clips[isAd?3:k>4?k-1:k],crop=k===3?[114/1280,99/720,302/1280,536/720]:k===4?[864/1280,99/720,301/1280,536/720]:undefined
  mural(b,0,0,.325,3.154,5.607,.134,clip.img,crop,clip)
  box(a,m,0,.72,.765,3.86,.214,.497,.096)
  if(!isAd){
@@ -533,13 +679,15 @@ function cabinet(parent,x,z,m,k,label,ang=0){
  }
  return a
 }
-const games=pier(13.116,-4.917,19.38,5.84)
+const games=group(pier(13.116+extension/2,-4.917,19.38+extension,5.84),-extension/2)
 crane(games,-8.672,.591,1.222)
-const gameX=[8.271,13.574,18.858]
-for(let j=0;j<3;j++){
- cabinet(games,gameX[j]-13.116,j===1?-.418:.132,[blue,red,mint][j],j,['AQUA JAM','COLOR BLOCK RUSH','GIFT STACK'][j],[.168,0,-.161][j])
+const gameX=[8.271,13.574,18.858,23.995,29.315,18.858+extension]
+const cabinetDepth=[.132,-.418,.132,.019,-.418,.132],yaw=[.168,0,-.096,.093,0,-.161]
+for(let j=0;j<gameX.length;j++){
+ cabinet(games,gameX[j]-13.116,cabinetDepth[j],[blue,red,mint,tomato,blue,red][j],j<3?j:j+2,
+  ['AQUA JAM','COLOR BLOCK RUSH','GIFT STACK','PACK IT SHUT!','FLOAT OUT','PAINT BY LOGIC'][j],yaw[j])
 }
-for(let [x,j] of [[-8.1,1],[-2.25,0],[3.159,2],[8.44,1]]){
+for(let [x,j] of [[-8.1,1],[-2.25,0],[3.159,2],[8.44,1],[13.535,2],[18.91,0],[24.124,1]]){
  crate(games,x,0,1.637,.748,[yellow,blue,red][j],.11)
  crate(games,x,.756,1.637,.562,[mint,red,white][j],-.2)
  crate(games,x+.515,0,2.06,.454,honey,-.22)
@@ -562,37 +710,82 @@ box(base,blue,0,.587,0,13.808,.265,4.06,.112)
 box(base,royal,0,1.081,-.18,13.541,1.112,3.514,.281)
 box(base,blue,0,1.601,-.18,13.528,.204,3.52,.096)
 box(base,deep,0,.987,1.562,13.492,.715,.189,.092)
-const bars=[],total=56
+// The chart is a physical plotting instrument. Both readings come from
+// the A/B comparison in the original walkthrough (live v18 is the baseline).
+const bars=[],total=64
+const plot=pivot(base)
 for(let i=0;i<total;i++){
- const u=i/(total-1),x=(u-.5)*12.92,value=row[Math.round(u*1080)]
- const col=i<16?honey:i<37?yellow:gold
- const g=pivot(base,x,1.705,.873)
- const len=(.17+value*3.07)
- box(g,col,0,len/2,0,.194,len,.856,.083)
- box(g,milk,0,len+.014,0,.137,.03,.694,.013)
- bars.push({g,len,x})
- box(base,i%5===0?yellow:sky,x,1.43,1.589,.041,i%5===0?.241:.111,.062,.008)
+ const u=i/(total-1),x=(u-.5)*12.88,len=.21+row[Math.round(u*(row.length-1))]*2.29
+ bars.push({len,x})
+ box(base,i%8===0?yellow:sky,x,1.43,1.589,.041,i%8===0?.241:.111,.062,.008)
 }
+const posts=new T.InstancedMesh(bevelShape(.176,1,.781,.066),white,total)
+posts.castShadow=true;posts.receiveShadow=true;posts.frustumCulled=false;plot.add(posts)
+const barColor=new T.Color(),lastBar=new T.Color(0xffe45b)
+for(let i=0;i<total;i++)posts.setColorAt(i,barColor.set(0xffb016).lerp(lastBar,i/total))
+const matrix=new T.Matrix4()
 for(let j=0;j<5;j++)sign(base,-6.24+j*3.12,.932,1.663,1,.469,''+(j?j*100:1))
-const chase=pivot(base)
-cyl(chase,red,0,0,0,.17,.16,2)
-cyl(chase,white,0,0,.091,.093,.062,2)
-box(chase,white,0,-1.83,0,.033,3.63,.037,.014)
-const exam=group(base,-3.81,0,-1.01)
-box(exam,deep,0,3.136,0,.903,5.342,.53,.181)
-box(exam,blue,0,5.425,0,5.302,3.767,.584,.281)
-box(exam,yellow,0,5.425,.204,4.969,3.451,.267,.119)
-mural(exam,0,5.43,.342,4.754,2.973,.124,levelImage,[209/1280,204/720,568/1280,354/720])
-box(exam,red,0,7.484,.12,2.582,.683,.408,.148);sign(exam,0,7.487,.334,2,.444,'LEVEL 18')
-const titleBoard=group(base,2.611,0,-1.453)
-for(let x of [-2.94,2.94]){cyl(titleBoard,navy,x,1.923,0,.172,1.7);cyl(titleBoard,yellow,x,1.765,0,.249,.237)}
-box(titleBoard,deep,0,4.186,0,7.431,4.381,.469,.21)
-box(titleBoard,royal,0,4.258,.235,7.17,3.976,.136,.061)
-sign(titleBoard,0,5.828,.331,6.329,.659,'LEVEL DECODER')
-sign(titleBoard,0,4.806,.331,5.995,1.298,'400 LEVELS','#ffdc53')
-for(let i=0;i<6;i++)for(let j=0;j<40;j++){
- box(titleBoard,(i+j*23)%13===0?yellow:sky,(j-19.5)*.153,4.044-i*.218,.314,.105,.133,.065,.016)
+const instrument=group(base,0,0,-.954)
+box(instrument,navy,0,3.56,-.407,12.35,4.45,1.335,.49)
+box(instrument,blue,0,3.63,-.067,12.17,4.37,.849,.409)
+box(instrument,deep,0,4.543,.29,11.91,2.182,.296,.137)
+for(const s of [-1,1]){
+ const p=group(instrument,s*5.575,0,.048)
+ cyl(p,metal,0,4.494,0,.201,4.703)
+ cyl(p,navy,0,5.67,0,.313,.831)
+ cyl(p,gold,0,6.837,0,.31,.176)
+ ball(p,red,0,7.129,0,.462,.577,.462)
+ for(let j=0;j<5;j++)box(p,sky,0,4.114+j*.221,.438,.306,.086,.089,.032)
+ strut(p,gold,[0,6.441,0],[-s*1.921,6.441,0],.123)
 }
+box(instrument,navy,0,4.123,.495,7.76,1.244,.541,.254)
+box(instrument,royal,0,4.123,.742,7.511,1.086,.194,.093)
+sign(instrument,0,4.159,.85,6.854,.82,'400 LEVELS','#ffdd58',900)
+const dials=[]
+for(let side of [-1,1]){
+ const g=group(instrument,side*2.368,7.064,.12)
+ const control=side<0,value=control?6:52,paint=control?mint:red
+ const ink=control?'#007d72':'#bd3219'
+ cyl(g,deep,0,0,-.081,2.193,.98,2,2.193,80)
+ tor(g,metal,0,0,.377,2.05,.174)
+ tor(g,yellow,0,0,.503,2.023,.071)
+ cyl(g,navy,0,0,.435,1.957,.156,2,1.957,80)
+ tor(g,blue,0,0,.502,1.903,.052)
+ const face=texture(768,768,(q,w,h)=>{
+  q.translate(w/2,h/2)
+  const grad=q.createRadialGradient(-95,-80,90,0,0,382)
+  grad.addColorStop(0,'#fffdf2');grad.addColorStop(.9,'#ffedc4');grad.addColorStop(1,'#d3924f')
+  q.fillStyle=grad;q.fillRect(-384,-384,768,768)
+  q.lineWidth=42;q.lineCap='round'
+  for(const [f,col] of [[1,'#cfdbde'],[value/100,ink]]){
+   q.strokeStyle=col;q.beginPath();q.arc(0,0,313,P*1.005,P*(1.005+f*.99));q.stroke()
+  }
+  q.fillStyle='#1a3159'
+  for(let i=0;i<=40;i++){
+   q.save();q.rotate(P*(i/40-.5))
+   q.fillRect(-3,-278,6,i%5===0?38:16);q.restore()
+  }
+  q.textAlign='center';q.fillStyle=ink
+  q.font='900 163px Strong, Arial';q.fillText(value+'%',0,187,465)
+  q.fillStyle='#203458';q.font='870 43px Strong, Arial';q.fillText('DIFFERENT',0,249,359)
+ })
+ const faceMat=new T.MeshBasicMaterial({map:face})
+ object(g,new T.CircleGeometry(1.86,88),faceMat,0,0,.521,1,1,1,0,0,0,false)
+ const hand=pivot(g,0,0,.682)
+ const pointer=new T.Shape()
+ pointer.moveTo(-.131,0);pointer.lineTo(0,1.493);pointer.lineTo(.131,0);pointer.closePath()
+ extr(hand,paint,pointer,0,0,0,.064,.026)
+ cyl(g,navy,0,0,.708,.266,.213,2);cyl(g,yellow,0,0,.85,.17,.102,2)
+ for(let j=0;j<4;j++){
+  let a=Q*(j+.5)/4
+  cyl(g,deep,2.064*Math.cos(a),2.064*Math.sin(a),.551,.077,.073,2)
+ }
+ box(g,navy,0,-1.946,.575,3.536,.821,.478,.207)
+ box(g,paint,0,-1.936,.796,3.401,.688,.177,.087)
+ sign(g,0,-1.931,.896,2.897,.497,control?'CONTROL':'REORDER')
+ dials.push({hand,value})
+}
+await yieldFrame()
 // Movie equipment, film track and paired recording / interactive take.
 const cinema=pier(45.28,-4.599,15.78,5.744)
 const adX=46.294
@@ -631,7 +824,7 @@ cyl(lamp,deep,1.048,0,0,.586,.117,1);ball(lamp,sky,1.143,0,0,.257,1.062,1.062)
 for(let i=0;i<7;i++)box(projector,yellow,-.768+.239*i,2.97,.799,.131,.08,.081,.025)
 for(let i=0;i<3;i++)crate(cinema,6.029+.116*i,i*.71,.917,.706,[yellow,blue,red][i],.21*i)
 tree(cinema,6.51,0,-.609,1.659,true)
-const tape=group(root)
+const tape=group(root,extension)
 const spool=pivot(tape,34.69,2.024,-1.973)
 box(tape,blue,34.69,1.904,-2.48,1.24,1.042,.73,.079)
 cyl(spool,deep,0,0,0,.552,.59,2)
@@ -690,14 +883,15 @@ const cloudMesh=(()=>{
  m.computeVertexNormals()
  return m
 })()
+const clouds=[]
 function addCloud(x,y,z,s){
- add(root,cloudMesh,porcelain,x,y,z,s,s,s,0,.26*Math.sin(x),0,false)
+ x=dockX(x)
+ const mesh=object(root,cloudMesh,porcelain,x,y,z,s,s,s,0,.26*Math.sin(x),0,false)
+ clouds.push({mesh,x,y,z,s,phase:x*.731})
 }
-for(let x of [6,11,19,23,36,47,53,60])addCloud(x,7.92+rand()*2.08,-16-rand()*6,.84+rand()*.4)
+for(let x of [6,12,16,23,39,47,53,60])addCloud(x,7.92+rand()*2.08,-16-rand()*6,.84+rand()*.4)
 // Painted harbor. The two ends share the same island geometry and layout.
-const pressureTex=await new T.TextureLoader().loadAsync(pressureShot)
-const golfTex=await new T.TextureLoader().loadAsync(golfShot)
-for(let m of [golfTex,pressureTex]){m.colorSpace=T.SRGBColorSpace;m.anisotropy=8}
+await yieldFrame()
 const sage=mat(0x8eb82a,.93,.005,{map:fleece,bumpMap:fleece,bumpScale:.019})
 const pine=mat(0x234a2a,.9,.01,{map:fleece})
 function bush(g,x,y,z,r,m=field,flowers=false){
@@ -714,6 +908,7 @@ function bush(g,x,y,z,r,m=field,flowers=false){
  }
 }
 // Small angled leaves, tufts and daisies break the silhouette of the rock ring.
+await yieldFrame()
 const blade=(()=>{
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,-.22,.42,.13,0,.5,.22,.22,.42,.13,0,.96,.45],3))
@@ -763,31 +958,34 @@ function garden(a){
 }
 const sameSeed=seed
 garden(lightIsland)
-const farLight=island(89.1,-4.96,3.23,1.24,false)
+const farLight=island(dockX(89.1),-4.96,3.23,1.24,false)
 buildLight(farLight);seed=sameSeed;garden(farLight)
 for(const offset of [0,92]){
  addCloud(offset-10.14,6.54,-11.79,.968)
  addCloud(offset+4.87,8.32,-19.13,1.25)
 }
-for(let i=0;i<42;i++){
+for(let i=0;i<57;i++){
  const x=(i-2)*2.26,g=group(root,x,0,river(x))
  for(let s of [-1,1]){
   const X=s*.941,off=river(x+X)-river(x)
-  box(g,redD,X,.116,off,.405,.22,3.63,.019,0,0,0)
+  const foot=bevelShape(.399,.22,3.55,.019).clone(),p=foot.attributes.position
+  for(let j=0;j<p.count;j++)p.setZ(j,p.getZ(j)+river(x+X+p.getX(j))-river(x+X))
+  foot.computeVertexNormals()
+  add(g,foot,redD,X,.116,off)
  }
 }
 for(let x of [10.93,16.23,21.689,23.4,38.17,51.734,56.375,67.28,80.25,94.47]){
- const g=island(x,-9.417,1.782,.908,false)
+ const g=island(dockX(x),-9.417,1.782,.908,false)
  tree(g,.84,0,-.35,.927,true);tree(g,-.65,0,-.475,1.318,false)
  bush(g,.24,0,.68,.551,sage,true)
 }
 for(let [x,z,r] of [[57.4,7.265,1.78],[63.83,7.26,1.696],[70.366,9.41,1.821],[72.77,-14.27,2.331],[97.47,-3.194,1.934],[99.13,-10.916,2.467]]){
- const a=island(x,z,r,.62+r*.234)
+ const a=island(dockX(x),z,r,.62+r*.234)
  if(r>2)house(a,0,.28,.846,x>96?red:blue)
  else bush(a,0,0,0,.751,sage,true)
 }
-for(let j=0;j<3;j++){
- let g=group(games,gameX[j]-13.116,0,j===1?-.418:.132);g.rotation.y=[.168,0,-.161][j]
+for(let j=0;j<gameX.length;j++){
+ let g=group(games,gameX[j]-13.116,0,cabinetDepth[j]);g.rotation.y=yaw[j]
  for(let k of [-1,1]){
   const X=k*1.783
   for(let n=0;n<6;n++)cyl(g,metal,X,1.086+n*.953,.477-n*.065,.035,.036,2)
@@ -801,7 +999,7 @@ for(let side of [-1,1]){
  for(let j=0;j<4;j++)strut(boat,metal,[.67+j*.149,.466,side*(.573-.081*j)],[.67+j*.149,.668,side*(.573-.081*j)],.015)
  strut(boat,white,[.67,.667,side*.573],[1.125,.667,side*.33],.021)
 }
-bridge(53.51);bridge(85.4)
+bridge(dockX(53.51));bridge(dockX(85.4))
 
 
 // Three workstations, one Unity build. The monitor uses the original Pressureglass capture.
@@ -893,7 +1091,7 @@ for(let i=0;i<2;i++){
  cyl(a,white,0,0,.138,.291,.073,2)
  cyl(a,metal,0,0,.219,.142,.121,2)
 }
-const gantry=group(root,53.42,1.498,-4.662)
+const gantry=group(root,dockX(53.42),1.498,-4.662)
 for(let i=0;i<12;i++)cyl(gantry,milk,(i-5.5)*.344,.877,0,.164,1.281,2)
 for(let j of [-1,1])box(gantry,red,0,.719,j*.682,4.173,.354,.189,.084)
 for(let j of [-1,1])box(gantry,deep,j*1.509,.372,0,.177,.759,1.616,.044)
@@ -902,7 +1100,7 @@ crate(transfer,0,0,0,.798,yellow)
 
 
 // Mini golf. The photo sits on the course beside a moving windmill.
-const millIsland=island(71.865,-5.003,2.616,1.24,false)
+const millIsland=island(dockX(71.865),-5.003,2.616,1.24,false)
 const mill=group(millIsland,-.149,0,-.379)
 cyl(mill,milk,0,1.981,0,1.721,3.962,0,1.007,48)
 cyl(mill,red,0,.315,0,1.747,.58,0,1.681,48)
@@ -928,31 +1126,85 @@ for(let i=0;i<4;i++){
  for(let j=0;j<6;j++)box(a,honey,0,.894+j*.473,0,.727,.096,.169,.027)
 }
 for(let j=0;j<5;j++)bush(millIsland,-2.133+.944*j,0,1.031+(j===0?-.774:.29),.442,sage,true)
-const course=group(root,76.819,0,-4.813)
+const course=group(root,dockX(76.819),0,-4.813)
 const oval=(m,y,w,h,d)=>{const q=group(course,0,y,0);q.scale.set(w,1,d);cyl(q,m,0,0,0,1,h,0,1,84)}
 pool(course,0,.012,0,16.46,10.56)
 oval(wood,.619,6.467,1.24,3.544)
 oval(maple,1.171,6.62,.293,3.611)
 oval(sage,1.319,6.489,.148,3.483)
-const photo=group(course,.689,4.617,-.793);photo.rotation.set(-.106,-.124,.072)
+const album=pivot(course)
+box(course,planks,.239,1.524,-1.026,8.047,.352,1.46,.15)
+box(course,field,.239,1.702,-1.026,7.826,.045,1.21,.02)
+const savedSeed=seed
+const flowerBox=pivot(course,.239,1.713,-1.026)
+for(let j=0;j<11;j++){
+ const x=-3.461+j*.692
+ bush(flowerBox,x,0,.163*Math.cos(4*j),.414+(j%3)*.043,j%3?field:sage,j%3!==1)
+ if(j%3===1)tree(flowerBox,x,.011,-.227,.712+j*.027,true)
+}
+seed=savedSeed
+const photo=group(album,.281,4.617,-1.092);photo.rotation.set(-.106,-.124,.072)
 box(photo,maple,0,0,-.105,7.611,5.583,.393,.183)
 box(photo,white,0,0,.079,7.578,5.529,.223,.109)
 mural(photo,0,.237,.196,7.271,4.844,.089,golfTex)
 sign(photo,0,-2.441,.201,6.451,.389,'Mini Golf     /     Roblox     /     5 courses','#142653',840)
-for(let j of [-1,1])box(course,wood,j*2.164+.646,1.95,-.994,.278,1.126,.659,.083)
+for(let j of [-1,1])box(album,wood,j*2.164+.239,1.95,-1.293,.278,1.126,.659,.083)
 const lane=[[-5.03,.489],[-3.72,1.727],[-1.04,2.144],[1.263,2.08],[3.349,1.899],[4.92,.97],[5.285,-.518]]
 const putt=new T.CatmullRomCurve3(lane.map(([x,z])=>V(x,1.582,z)))
-const edgeA=[],edgeB=[]
-for(let i=0;i<53;i++){
- let c=putt.getPointAt(i/52),f=putt.getTangentAt(i/52)
- const angle=Math.atan2(-f.z,f.x)
- box(course,i%6===0?field:greens[3],c.x,1.469,c.z,.363,.17,1.774,.036,0,angle)
+// Sweep one striped fairway and take a single rounded rail back around
+// both ends. The original loose planks left exposed corners beside the cup.
+const railA=[],railB=[],fairway=[],stripe=[],tri=[]
+for(let i=0;i<=120;i++){
+ const u=i/120,c=putt.getPointAt(u),f=putt.getTangentAt(u)
  for(let side of [-1,1]){
-  const x=c.x-f.z*.891*side,z=c.z+f.x*.891*side
-  ;(side<0?edgeA:edgeB).push([x,1.629,z])
+  const x=c.x-f.z*.865*side,z=c.z+f.x*.865*side
+  ;(side<0?railA:railB).push([x,1.633,z])
+  fairway.push(x,1.553,z)
+  stripe.push(u,side*.5+.5)
  }
+ const j=i*2
+ if(i)tri.push(j-2,j-1,j,j-1,j+1,j)
 }
-for(let e of [edgeA,edgeB])tube(course,maple,e,.082,78)
+const turfGeo=new T.BufferGeometry()
+turfGeo.setAttribute('position',new T.Float32BufferAttribute(fairway,3))
+turfGeo.setAttribute('uv',new T.Float32BufferAttribute(stripe,2));turfGeo.setIndex(tri);turfGeo.computeVertexNormals()
+const turf=texture(1024,192,(q,w,h)=>{
+ q.fillStyle='#94bd30';q.fillRect(0,0,w,h)
+ for(let i=0;i<10;i++){q.fillStyle='#85b52d';q.fillRect(i*w/10,0,w/20,h)}
+ for(let i=0;i<40000;i++){
+  q.fillStyle=i%2?'#18320829':'#f8ffd735'
+  q.fillRect((i*31.11279)%w,(i*11.729+Math.sin(i)*30)%h,1.35,1.65)
+ }
+})
+object(course,turfGeo,mat(0xffffff,.88,.01,{map:turf}),0,0,0)
+function cap(t){
+ const c=putt.getPointAt(t),f=putt.getTangentAt(t),points=[]
+ cyl(course,greens[3],c.x,1.473,c.z,.87,.155,0,.87,64)
+ for(let j=1;j<24;j++){
+  const a=P*j/24,cs=Math.cos(a)*(t?1:-1)*.865,sn=Math.sin(a)*(t?1:-1)*.865
+  points.push([c.x+f.z*cs+f.x*sn,1.633,c.z-f.x*cs+f.z*sn])
+ }
+ return points
+}
+const fence=[...railA,...cap(1),...railB.reverse(),...cap(0)]
+function circuit(points,m,r,n=176){
+ const path=new T.CatmullRomCurve3(points.map(p=>V(...p)),true)
+ add(course,new T.TubeGeometry(path,n,r,10,true),m,0,0,0)
+}
+circuit(fence,maple,.086)
+circuit(fence.map(([x,y,z])=>[x,y-.126,z]),planks,.122)
+const trim=Array.from({length:96},(_,i)=>[6.465*Math.cos(Q*i/96),1.388,3.467*Math.sin(Q*i/96)])
+circuit(trim,maple,.079)
+circuit(trim.map(([x,,z])=>[x,.692,z]),gold,.053)
+for(let i=0;i<3;i++){
+ const x=3.065+.423*i,z=1.91-.128*i
+ for(const s of [-1,1])box(course,white,x,1.566,z+s*.116,.31,.021,.073,.01,0,.295+s*.64,0)
+}
+for(let i=0;i<6;i++){
+ const x=2.682+.52*i,z=-1.567-.32*Math.sin(i*.63)
+ bush(course,x,1.386,z,.377+.1*Math.sin(i*4),i%2?field:sage,i%2)
+ if(i===2||i===4)tree(course,x,1.374,z-.241,.707+i*.036,true)
+}
 cyl(course,deep,5.283,1.566,-.517,.271,.032)
 tor(course,white,5.283,1.591,-.517,.271,.036,true)
 cyl(course,white,5.484,2.732,-.77,.046,2.31)
@@ -967,22 +1219,51 @@ pool(puttShadow,0,0,0,.81,.656)
 for(let i=0;i<3;i++)tree(course,-3.131+.995*i,1.356,-2.136,.967,i!==1)
 for(let k=0;k<5;k++)bush(course,-1.441+k*1.118,1.413,-.055,.419,k%2?field:sage,true)
 for(let x of [67,72,77,96,100])addCloud(x,7+rand()*1.912,-17-rand()*4,.8+rand()*.34)
+// A short footpath ties the flag green into the foot of the final bridge.
+const walk=group(root,dockX(83.094),0,-4.914)
+for(let i=0;i<9;i++){
+ const f=i/8,y=1.262-f*.999
+ box(walk,maple,.31*i,y,-.079+.64*f*f,.302,.146,1.058,.045,0,-.43*f)
+ for(let s of [-1,1])cyl(walk,planks,.31*i,y*.49,-.079+.64*f*f+.38*s,.086,y)
+}
+for(let s of [-1,1]){
+ const edge=[]
+ for(let i=0;i<=8;i++){
+  const f=i/8,pt=[i*.31,1.79-.999*f,-.079+.64*f*f+s*.501]
+  edge.push(pt)
+  if(i%2===0)cyl(walk,gold,pt[0],pt[1]-.244,pt[2],.049,.578)
+ }
+ tube(walk,yellow,edge,.056)
+}
+for(let x of [84.46,85.746,86.54]){
+ const park=island(dockX(x),-7.12+(x-84)*.41,1.295,.862,false)
+ tree(park,.243,0,-.44,1.208,true)
+ bush(park,-.292,.033,.433,.612,sage,true)
+}
 // The blue aqueduct meanders behind the lighthouse, out of sight beyond the bend.
 const upper=new T.CatmullRomCurve3([
- V(1.772,1.658,.667),V(1.57,1.893,-3.623),V(.823,2.18,-6.63),V(-.389,2.343,-9.83),
+ V(1.772,2.055,.274),V(1.57,2.129,-3.623),V(.823,2.18,-6.63),V(-.389,2.343,-9.83),
  V(-3.258,2.769,-11.909),V(-5.456,3.056,-14.47),V(-4.92,3.406,-17.765),V(-.875,3.982,-20.033),V(1.317,4.802,-24.681),V(-.465,5.427,-28.724),V(-8.64,5.27,-35.94),V(-6.817,5.01,-45)
 ])
+const spray=[]
 for(let index of [0,92]){
- const viaduct=group(root,index,0,0),num=226
- const cascade=group(viaduct,1.771,1.658,.662);cascade.rotation.y=.056
- box(cascade,sky,0,-.232,.108,2.071,.494,.328,.158)
- for(let i=0;i<28;i++){
-   const x=-1.01+i*.074
-   const h=.467+.067*Math.cos(i)
-   box(cascade,i%6===0?milk:i%3===1?blue:sky,x,-.239,.233,.078,h,.116,.036,-.17)
-   ball(cascade,i%5?white:sky,x,-.424,.367+rand()*.129,.163+rand()*.153,.116+rand()*.128,.262)
+ const viaduct=group(root,dockX(index),0,0),num=226
+ // Give the head of the canal a visible source, including the side view
+ // from the green. The channel runs into a masonry portal under a wooded hill.
+ const head=group(viaduct,-7.41,.02,-40.57)
+ head.rotation.y=-.19
+ ball(head,greens[0],0,1.189,-3.2,15.78,12.49,8.23)
+ for(let side of [-1,1]){
+  ball(head,greens[1],4.912*side,1.37,-.61,6.38,7.73,6.46)
+  tree(head,4.723*side,4.153,-.22,1.644,true)
+  tree(head,6.282*side,3.675,-.06,1.066,true)
+  box(head,planks,1.552*side,3.257,1.187,.586,6.49,1.68,.142)
  }
- for(let j of [-1,1])box(cascade,blue,j*1.13,-.192,.033,.17,.675,.209,.056)
+ tree(head,-1.419,6.253,-2.47,1.116,true)
+ tree(head,1.09,6.323,-2.11,1.513,true)
+ box(head,milk,0,6.429,1.382,4.049,.74,1.898,.169)
+ box(head,red,0,6.851,1.382,4.204,.273,2.031,.116)
+ box(head,deep,0,5.485,.579,2.695,1.606,.192,.081)
  const frameAt=t=>{const pos=upper.getPointAt(t),dir=upper.getTangentAt(t);return [pos,vAxis(dir)]}
  function vAxis(d){return V(-d.z,0,d.x).normalize()}
  function strip(x1,x2,y1,y2,m){
@@ -1001,7 +1282,49 @@ for(let index of [0,92]){
   m.side=T.DoubleSide
   object(viaduct,o,m,0,0,0,1,1,1,0,0,0,m!==waterM)
  }
- strip(-1.063,1.063,0,0,waterM)
+ // Edge vertices land inside the river at the local bank, even on the
+ // outside of the bend. The lip and aqueduct share one continuous mesh.
+ const [mouth,cross]=frameAt(0)
+ const impact=x=>river(x)-half+.304
+ const sheet=new T.BufferGeometry(),points=[],uv=[],ix=[]
+ const cols=44,rows=30
+ for(let i=-rows;i<=num;i++){
+  const [c,d]=i>0?frameAt(i/num):[mouth,cross]
+  const f=Math.max(0,-i/rows)
+  for(let j=0;j<=cols;j++){
+   const u=j/cols,p=c.clone().addScaledVector(d,(u-.5)*2.126)
+   if(i<0){
+    p.z=mix(p.z,impact(p.x),f)
+    p.y=mix(p.y,waterY-.103,f*f)
+   }
+   points.push(p.x,p.y,p.z);uv.push(i>0?i*.23:-f,u)
+   if(i>-rows&&j>0){
+    const n=points.length/3-1
+    ix.push(n-cols-2,n-1,n,n-cols-2,n,n-cols-1)
+   }
+  }
+ }
+ sheet.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ sheet.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ sheet.setAttribute('flow',new T.Float32BufferAttribute(new Float32Array(points.length/3).fill(1),1))
+ sheet.setIndex(ix)
+ object(viaduct,sheet,waterM,0,0,0,1,1,1,0,0,0,false)
+ // The two cheeks of the sluice follow the fall on each side.
+ for(const side of [-1,1]){
+  const p=mouth.clone().addScaledVector(cross,side*1.125)
+  const path=[]
+  for(let j=0;j<=18;j++){
+   const f=j/18
+   path.push([p.x,mix(p.y+.056,waterY-.06,f*f),mix(p.z,impact(p.x)-.043,f)])
+  }
+  tube(viaduct,blue,path,.089,24)
+  const lower=path.map(([x,y,z])=>[x,y-.157,z])
+  tube(viaduct,royal,lower,.106,24)
+  const dz=impact(p.x)-p.z
+  box(viaduct,milk,p.x,1.075,p.z+dz*.354,.176,.881,dz*.774,.075)
+ }
+ const mist=new T.InstancedMesh(bead,new T.MeshBasicMaterial({color:0xe0fbff}),96)
+ mist.frustumCulled=false;viaduct.add(mist);spray.push(mist)
  for(let s of [-1,1]){
   strip(s*1.047,s*1.204,.146,.146,blue)
   strip(s*1.211,s*1.211,-.411,.139,blue)
@@ -1009,7 +1332,7 @@ for(let index of [0,92]){
   strip(s*1.178,s*1.178,-.675,-.377,milk)
  }
  for(let j=0;j<20;j++){
-  const [a]=frameAt(j/20),[b]=frameAt((j+1)/20),w=a.distanceTo(b)
+  const [a]=frameAt(j===0?.002:j/20),[b]=frameAt((j+1)/20),w=a.distanceTo(b)
   const p=a.clone().lerp(b,.5),g=group(viaduct,p.x,0,p.z)
   g.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x)
   const h=Math.max(.961,p.y-.494)
@@ -1025,13 +1348,15 @@ for(let index of [0,92]){
   pool(g,0,0,0,w*2,3.683)
  }
 }
+await yieldFrame()
 bake()
+await yieldFrame()
 
 // Finishing pass: small contact shadows and miniature lens blur from actual scene depth.
-const target=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),samples:mobileGpu?2:4})
+const target=new T.WebGLRenderTarget(canvas.width,canvas.height,{depthTexture:new T.DepthTexture(canvas.width,canvas.height),samples:mobileGpu?2:4})
 target.texture.colorSpace=T.LinearSRGBColorSpace
 const post=new T.Scene(),sampleCam=new T.OrthographicCamera(-1,1,1,-1,0,1)
-const uni={img:{value:target.texture},dep:{value:target.depthTexture},res:{value:new T.Vector2()},focal:{value:10},blur:{value:1}}
+const uni={img:{value:target.texture},dep:{value:target.depthTexture},res:{value:new T.Vector2(canvas.width,canvas.height)},focal:{value:10},blur:{value:1}}
 const matPost=new T.ShaderMaterial({uniforms:uni,depthWrite:false,depthTest:false,
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`
@@ -1043,9 +1368,7 @@ const matPost=new T.ShaderMaterial({uniforms:uni,depthWrite:false,depthTest:fals
  void main(){
   float z=Z(v);
   vec3 color=texture2D(img,v).rgb;
-  float h=length(vec2(dFdx(z),dFdy(z)));
-  float phi=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  vec2 dir=vec2(sin(phi),cos(phi));
+  vec2 dir=vec2(.6,.8);
   mat2 turn=mat2(-.737369,.67549,-.67549,-.737369);
   float occlusion=0.;
   float radius=max(0.,abs(1.-focal/max(.05,z))-.205);
@@ -1066,25 +1389,20 @@ const matPost=new T.ShaderMaterial({uniforms:uni,depthWrite:false,depthTest:fals
    }
   }
   color=acc/sum;
-  float ao=1.-min(.64,.052*occlusion);
+  float ao=1.-min(.56,.047*occlusion)*(1.-smoothstep(25.,47.,z));
   color*=vec3(ao,.99*ao*ao*.22+.78*ao,ao*ao*.34+.66*ao);
   color=pow(max(vec3(.0),color),vec3(1.007,1.02,1.018));
   color=mix(vec3(dot(color,vec3(.21,.72,.07))),color,1.029);
   color*=1.-.073*dot(v-.5,v-.5);
-  color+=.009*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5);
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
  }`})
 post.add(new T.Mesh(new T.PlaneGeometry(2,2),matPost))
-let portrait=false,quality=1
 function resize(){
- const width=canvas.clientWidth||innerWidth,height=canvas.clientHeight||innerHeight
- portrait=width/height<.97
- const density=Math.min(devicePixelRatio,mobileGpu?1.86:2,Math.sqrt((mobileGpu?1024000:2350000)/(width*height)))
- const s=density*quality
- if(canvas.width===Math.round(width*s)&&canvas.height===Math.round(height*s))return
- renderer.setSize(Math.round(width*s),Math.round(height*s),false)
- target.setSize(canvas.width,canvas.height);uni.res.value.set(canvas.width,canvas.height)
+ const [w,h]=viewport()
+ if(canvas.width===w&&canvas.height===h)return
+ renderer.setSize(w,h,false)
+ target.setSize(w,h);uni.res.value.set(w,h)
 }
 resize()
 // Time, camera XYZ, gaze XYZ, horizontal composition, field of view, portrait field of view.
@@ -1102,18 +1420,18 @@ const stops=[
  [14.35,19.089,5.509,7.671,18.939,4.821,-4.584,.141,37.04,56],
  [15.778,21.028,6.086,10.167, 22.029,3.75,1.167,.017,47,64],
  [16.94,23.155,8.984,10.694,27.201,4.231,-2.154,.082,43,79],
- [18.527,29.653,8.376,13.653,30.777,4.804,-4.081,.176,41.493,78],
- [20.07,31.887,7.967,13.384,30.845,4.874,-4.041,.172,41.58,77],
- [21.962,30.463,8.59,5.28,27.078,6.773,-5.487,.146,34.8,62],
- [22.956,30.855,8.46,4.74,27.443,6.66,-5.432,.148,34.7,62],
- [24.724,35.091,5.667,4.73,36.567,3.348,-1.625,.016,42.6,69],
- [26.129,39.642,6.072,5.795,40.499,5.167,-3.419,-.016,41.26,68],
+ [18.527,28.293,8.227,14.736,30.777,5.771,-4.081,.175,41.493,79],
+ [20.07,30.291,7.367,14.159,30.845,5.833,-4.041,.174,41.58,78],
+ [21.962,32.08,8.473,8.563,30.817,7.883,-5.34,.163,34.8,72],
+ [22.956,33.005,8.713,8.464,31.065,7.973,-5.332,.157,35.35,72],
+ [24.724,35.091,6.465,5.654,36.567,3.851,-1.625,.016,42.6,69],
+ [26.129,39.642,6.422,6.395,40.499,5.167,-3.419,-.016,41.26,68],
  [27.54,43.125,6.573,8.275,45.663,4.916,-4.158,-.137,42,78],
  [28.67,45.871,5.661,8.67,46.296,4.873,-4.105,-.191,37.382,77.64],
  [31.73,47.325,5.045,8.921,46.282,4.854,-4.091,-.189,37.148,77.434],
  [34.07,51.134,9.746,13.461,44.206,3.446,-2.149,-.091,40,76],
  [35.124,52.434,10.453,13.88,45.41,3.163,-1.39,-.086,41,76],
- [36.67,54.32,6.663,9.073,54.232,3.094,-1.721,.004,46,74],
+ [36.67,54.32,7.154,10.632,54.232,3.452,-1.721,.004,46,74],
  [38.11,57.81,5.236,9.873,61.623,4.253,-3.575,.133,44,89],
  [39.642,61.166,6.791,9.664,61.983,4.58,-3.439,.189,44.05,86],
  [41.35,63.034,6.938,9.815,61.98,4.721,-3.301,.182,44.03,86],
@@ -1123,15 +1441,27 @@ const stops=[
  [47.67,72.672,7.018,8.753,76.183,4.325,-4.868,-.148,38.7,74],
  [49.9,76.523,5.854,7.358,77.361,4.597,-5.413,-.162,37.483,71],
  [51.186,78.955,4.958,7.247,77.67,4.181,-4.897,-.148,37.4,72],
- [52.65,79.139,4.224,2.173,79.831,1.914,-2.743,-.017,42.4,76],
- [54.278,81.277,3.662,1.136,82.027,2.251,-4.859,.141,36.036,64],
- [55.49,82.412,4.568,3.964,82.329,2.179,-4.95,.164,35.7,68],
+ [52.65,79.651,4.367,2.969,79.831,1.914,-2.743,-.017,42.4,76],
+ [54.278,80.123,4.226,1.967,81.989,2.303,-5.031,.134,36.036,63],
+ [55.49,81.645,4.698,4.136,82.329,2.325,-4.95,.164,35.7,68],
  [56.576,83.364,7.023,9.349,85.144,2.981,1.348,.011,48.44,73],
  [58.226,87.855,8.777,12.983,88.653,3.537,-2.718,.22,41.53,67],
  [60.815,90.342,8.337,12.141,88.975,3.481,-3.039,.235,41,64],
  [64,94.612,9.752,12.774,89.308,3.475,-2.85,.239,41.332,65]
 ]
-const duration=stops.at(-1)[0]
+// Downstream stops keep their relative timings and move as a single unit.
+for(const key of stops)if(key[0]>14.35){key[0]+=10;key[1]+=extension;key[4]+=extension}
+stops.splice(stops.findIndex(k=>k[0]>14.35),0,
+ [15.463,20.846,5.832,7.972,21.374,4.751,-4.532,.099,42.8,61],
+ [16.633,22.143,6.036,7.472,23.781,4.827,-4.628,.143,38.34,57],
+ [17.987,24.822,5.543,7.701,24.387,4.759,-4.615,.151,37.81,56],
+ [18.761,26.264,5.097,7.232,26.51,4.664,-5.046,.11,41.43,63],
+ [19.863,28.627,4.828,6.761,29.174,4.787,-5.133,.154,37.51,56],
+ [21.239,30.606,5.42,6.79,29.721,4.804,-5.196,.148,37.67,57],
+ [22.119,31.896,6.003,7.294,32.147,4.742,-4.688,.108,42.21,62],
+ [23.357,33.32,5.991,7.426,34.362,4.754,-4.67,.151,38.02,57],
+ [24.35,34.909,5.509,7.671,34.759,4.821,-4.584,.141,37.04,56])
+
 function spline(rows,t){
  let i=0
  while(i<rows.length-2&&rows[i+1][0]<t)i++
@@ -1144,13 +1474,48 @@ function spline(rows,t){
  }
  return a.map((v,j)=>mix(v,b[j],u*u*(3-2*u))+d*u*(1-u)*(slope(i,j)*(1-u)-slope(i+1,j)*u))
 }
+// A symmetric shutter along the authored spline rounds the changes in
+// acceleration at keys. Position, gaze, framing and FOV share one clock.
+function cameraPath(t){
+ const mid=spline(stops,t).map(x=>x*6)
+ const width=.188+.112*step(24,26,t)*step(48,46,t)
+ for(let offset of [-2,-1,1,2]){
+  const sample=spline(stops,t+offset*width)
+  const weight=Math.abs(offset)===1?4:1
+  for(let j=1;j<mid.length;j++)mid[j]+=sample[j]*weight
+ }
+ return mid.map(x=>x/16)
+}
 const tugPath=[[0,-3.34],[2,-.242],[3.6,1.826],[5.98,6.8],[9,11.2],[13.96,18.036],[15.73,22.134],[20,30.452],[24.3,36.29],[28.2,42.44],[35.5,50.314],[38,55.98],[39.65,57.327],[42,59.042],[45.5,66.38],[49,74.14],[53.2,79.26],[55.78,83.45],[58,86.4],[61,88.894],[64,90.73]]
-function act(t,s){
- const bx=spline(tugPath,t)[1]
+for(const key of tugPath)if(key[0]>14.35){key[0]+=10;key[1]+=extension}
+tugPath.splice(6,0,[17.3,23.612],[20.59,29.122],[23.96,18.036+extension])
+let previousPosition=-1,previousAspect=0
+function act(progress,s){
+ const t=progress-clamp(progress-14.35,0,10)
+ for(const c of clouds){
+  const f=s*.123/c.s+c.phase
+  c.mesh.position.set(c.x+1.83*Math.sin(f),c.y+.168*Math.sin(f*2.6),c.z+.32*Math.cos(f))
+  c.mesh.rotation.y=.25*Math.sin(c.x)+.163*Math.sin(f*1.48)
+  c.mesh.rotation.z=.036*Math.sin(f*2.28)
+ }
+ const bx=spline(tugPath,progress)[1]
  let dy=Math.atan(slope(bx))
  boat.position.set(bx,waterY+.058+.034*Math.cos(2.971*s),river(bx))
  boat.rotation.set(.043*Math.sin(s*2),-dy,.031*Math.cos(s*2.506),'YXZ')
  waterM.uniforms.boat.value.copy(boat.position);waterM.uniforms.t.value=s
+ for(const [i,mist] of spray.entries()){
+  mist.visible=i?t>=52:t<9
+  if(!mist.visible)continue
+  for(let j=0;j<mist.count;j++){
+   const f=(j*.618+s*(1.398+.409*Math.sin(j*2.31)))%1
+   const x=1.772+.979*Math.sin(j*75.016)+.068*Math.cos(j*2.)*f
+   const z=river(x)-half+.166+f*(.168+.274*((j%5)/4))
+   const size=(j%3?.048:.134)*Math.sin(f*P)
+   const h=(j%3?.181+.148*Math.sin(j*12.33):.065)*4*f*(1-f)
+   mist.setMatrixAt(j,matrix.makeScale(size*1.406,size*1.196,size).setPosition(x,waterY+.008+h,z))
+  }
+  mist.instanceMatrix.needsUpdate=true
+ }
  buoys.forEach((b,i)=>{b.position.y=waterY+.046*Math.sin(i+s*2.4);b.rotation.z=.139*Math.cos(s*1.9+i)})
  foam.forEach((p,i)=>{
   let u=(i*.133+s*.69)%1,sz=(1-u)*(.139+.084*Math.sin(i))
@@ -1160,20 +1525,24 @@ function act(t,s){
  puffs.forEach((p,i)=>{
   let u=(i*.25+s*.544)%1
   p.position.set(-.672-1.035*u*u,1.761+1.345*u,.094*Math.sin(u*6.5))
-  const puff=1-step(4.3,5.8,t)+.8*step(14.872,15.57,t)*(1-step(16.69,17.58,t))+.91*step(32.53,34.29,t)*(1-step(36.07,37.19,t))+.91*step(53.2,55.19,t);p.visible=puff>.001;p.scale.setScalar(puff*(Math.sin(Math.pow(u,1.44)*P)*.38+.081*(1-u)))
+  const puff=1-step(4.3,5.8,t)+.8*step(14.872,15.57,t)*(1-step(16.69,17.58,t))+.91*step(32.53,34.29,t)*(1-step(36.07,37.19,t))+.91*step(56.384,57.814,t);p.visible=puff>.001;p.scale.setScalar(puff*(Math.sin(Math.pow(u,1.44)*P)*.38+.081*(1-u)))
  })
  parcels.forEach(({g,y},i)=>{g.position.y=y+.159*Math.sin(s*2+i);g.rotation.z=.074*Math.cos(2*s+i)})
  spool.rotation.z=-1.35*s;filmMap.offset.x=-.147*s
  wheels.forEach((g,i)=>g.rotation.z=-(i?.93:1.29)*s)
  flags.position.x=1.035+.078*Math.sin(s*5)
- const level=step(16.935,19.639,t),focus=mix(55,2.34,step(19.544,21.558,t))
- bars.forEach(({g,len},j)=>{
-  let rise=step(16.06+j*.035,16.93+j*.035,t),pulse=1-step(0,3,Math.abs(focus-j))
-  g.scale.y=.119+.881*rise+.083*pulse*level
- })
- chase.visible=t>18.997
- const pos=focus/(total-1),len=.17+row[Math.round(pos*1080)]*3.07
- chase.position.set((pos-.5)*12.92,1.93+len,1.389)
+ if(previousPosition!==progress&&(previousPosition<0||t<=25.9&&t>=13.3||Math.abs(progress-previousPosition)>1)){
+  bars.forEach(({len,x},j)=>{
+   const rise=step(15.514+j*.04,16.759+j*.04,t)
+   const h=len*(.079+.921*rise)
+   posts.setMatrixAt(j,matrix.makeScale(1,h,1).setPosition(x,1.706+h*.5,.873))
+  })
+  posts.instanceMatrix.needsUpdate=true
+ }
+ for(const {hand,value} of dials){
+  const f=step(16.052,18.397,t)
+  hand.rotation.z=H-P*value*f/100
+ }
  vanes.rotation.z=-.49*s+.21
  crew.forEach((head,i)=>{
   head.rotation.y=(1-i)*.221+.221*Math.sin(s*1.88+i)
@@ -1186,6 +1555,11 @@ function act(t,s){
  const alert=step(41.666,42.184,t)
  checkpoint.scale.setScalar(.001+.999*alert);checkpoint.position.y=2.972+.206*alert;checkpoint.visible=alert>.002
  transfer.position.set(mix(-1.71,1.639,step(34.809,38.376,t)),1.036,0)
+ album.position.y=-7.945*step(50.96,53.13,t)
+ album.visible=t<53.13
+ const bloom=step(52.559,53.651,t)
+ flowerBox.visible=bloom>.005
+ flowerBox.scale.y=Math.max(.001,bloom)
  const jolt=clamp((t-50.19)/4.31),along=1-Math.pow(1-jolt,1.266)
  const pt=putt.getPointAt(along),fall=step(54.483,54.835,t)
  puttBall.position.copy(pt);puttBall.position.y+=.194-.452*fall
@@ -1195,14 +1569,16 @@ function act(t,s){
  scene.background.set(0xffecd2).lerp(nightBlue,cobalt);scene.fog.color.copy(scene.background)
  ground.color.set(0xf7d6bb).lerp(nightBlue,cobalt)
 
- const [_,x,y,z,u,v,k,shift,f,fp]=spline(stops,t)
+ const [_,x,y,z,u,v,k,shift,f,fp]=cameraPath(progress)
  cam.position.set(x,y,z);cam.lookAt(u,v,k)
- const shadowX=Math.round(u*140)*.00714285714286
- sun.position.set(shadowX-14,24,13);sun.target.position.set(shadowX,0,-2)
+ followSun(u)
  const ww=canvas.width,hh=canvas.height,aspect=ww/hh
  cam.fov=portrait?2*Math.atan(Math.tan(fp*P/360)*Math.max(.97,.494/aspect))*180/P:2*Math.atan(Math.tan(f*P/360)*Math.max(1,Math.min(1.659,1.757/aspect)))*180/P
  const offset=portrait?-.112-.022*(1-step(2.5,4.07,t)):0
  cam.setViewOffset(ww,hh,portrait?0:-shift*ww,offset===0?0:-offset*hh,ww,hh)
+ if(previousPosition!==progress||previousAspect!==aspect){
+  cull();previousPosition=progress;previousAspect=aspect
+ }
  uni.focal.value=cam.position.distanceTo(V(u,v,k))
  uni.blur.value=portrait?.76:.94
  renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(post,sampleCam)
@@ -1211,26 +1587,69 @@ function act(t,s){
 
 // Only the cabinets near the lens decode video. Pausing the camera leaves the
 // selected game running. The two Ad Studio surfaces share one video clock.
-const ranges=[[3.05,9.82,1.46],[7.9,13.71,1.09],[11.45,16.79,2.26],[26.39,34.18,.134]]
+const ranges=[[3.05,9.82,1.46],[7.9,13.71,1.09],[11.45,16.79,2.26],[35.93,44.58,.134],[14.89,19.91,1.6],[18.23,23.12,1.6],[21.62,26.91,1.6]]
+// Warm the next two files in route order, one request at a time. Only
+// attach decoders near a cabinet, and keep the full movies in the viewer.
+const network=navigator.connection
+const lean=network?.saveData||/2g/.test(network?.effectiveType)
+function preview(c){
+ if(!c.source)c.source=fetch(c.movie).then(response=>{
+  if(!response.ok)throw Error('Preview unavailable')
+  return response.blob()
+ }).then(blob=>URL.createObjectURL(blob)).catch(()=>c.movie)
+ return c.source
+}
+async function prepareClip(c,at){
+ c.starting=true
+ const v=c.v,url=await preview(c)
+ if(!c.starting)return
+ v.addEventListener('loadedmetadata',()=>{v.currentTime=at},{once:true})
+ v.addEventListener('seeked',()=>{c.ready=true},{once:true})
+ v.src=url;v.load()
+}
+let fetching=false,lastWarm=performance.now()
+function warm(t,now){
+ if(lean||fetching||now-lastWarm<850)return
+ const pending=clips.filter(c=>!c.source&&ranges[c.id][0]>t).sort((a,b)=>ranges[a.id][0]-ranges[b.id][0])
+ if(!pending.length||ranges[pending[0].id][0]-t>10.5)return
+ lastWarm=now;fetching=true
+ preview(pending[0]).finally(()=>{fetching=false})
+}
 function syncMedia(t,active=true){
- for(let c of clips){
+ const now=performance.now()
+ if(active)warm(t,now)
+ for(const c of clips){
   const [a,b,at]=ranges[c.id],v=c.v
   const on=active&&t>a&&t<b
-  if(on&&!c.on){
+  if(active&&!c.starting&&t>a-(lean?1.3:3.15)&&t<b+1.35)prepareClip(c,at)
+  if(on&&!c.on&&c.ready){
    c.on=true
-   if(v.readyState>=1)v.currentTime=at
-   else v.onloadedmetadata=()=>{v.currentTime=at}
-   v.play().catch(()=>{c.on=false})
-  }else if(!on&&c.on){v.pause();c.on=false}
-  // Keep the neighboring cabinets populated when moving in either direction.
-  const map=v.readyState>1&&t>a-.8&&t<b+1?c.tex:c.img
-  for(const material of c.materials)if(material.map!==map)material.map=map
+   v.play().catch(()=>{c.blocked=true})
+  }else if(!on&&c.on){v.pause();c.on=false;c.blocked=false}
+  // On phones keep the compressed bytes for a return trip, but free old
+  // hardware decoder slots once a screen has passed well out of view.
+  if(mobileGpu&&active&&c.ready&&(t>b+4.5||t<a-5.8)){
+   c.ready=false;c.starting=false;c.blend=0
+   c.uniforms.frame.value=c.img;c.uniforms.live.value=0
+   v.removeAttribute('src');v.load()
+   c.tex.dispose()
+  }
+  // Never exchange maps or shader programs while the camera is moving.
+  // Retain the last decoded frame across pauses, scrubs and loop boundaries.
+  if(!c.blend&&c.ready&&v.readyState>=2&&!v.seeking&&(on||active&&t>a-.75&&t<b+.65)){
+   c.uniforms.frame.value=c.tex;c.blend=now
+  }
+  if(c.blend&&c.uniforms.live.value<1)c.uniforms.live.value=step(0,135,now-c.blend)
  }
+ return active&&clips.some(c=>c.on&&!c.blocked)
 }
-function setQuality(q){
- if(q===quality)return
- quality=q
- resize()
-}
-return {draw:act,resize,syncMedia,setQuality}
+// Compile object and instance variants before revealing the canvas. This
+// keeps first encounters with a game or the gauges off the playback path.
+await yieldFrame()
+renderer.setRenderTarget(target)
+await renderer.compileAsync(scene,cam)
+renderer.setRenderTarget(null)
+await renderer.compileAsync(post,sampleCam)
+await yieldFrame()
+return {draw:act,resize,syncMedia}
 }
