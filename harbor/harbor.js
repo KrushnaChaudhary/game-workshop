@@ -33,7 +33,7 @@
  let total=1,clock=0,dirty=true,frameId,last=0,lastRender=0,lastPaint=-100,autoY=-1
  let destination=(byId(location.hash.slice(1))||chapters[0]).t,position=destination
  let mediaOn=false,fadeValue=-1,toneValue=-1,dragging=false
- let settle=0
+ let settle=0,renderNext=0
  const fallback=$('#still'),fallbackImg=$('#still img')
  function renderStill(i){
   if(stillIndex===i)return
@@ -85,6 +85,7 @@
  }
  function setPlay(v){
   clearTimeout(settle)
+  if(playing&&!v)reflectScroll()
   playing=v&&!reduced()
   if(playing){seek=null;last=performance.now();if(position>end-.04)position=destination=0}
   play.title=playing?'Pause camera tour':'Play camera tour'
@@ -118,6 +119,7 @@
  }
  function haltMotion(){
   clearTimeout(settle)
+  if(seek)reflectScroll()
   if(playing||seek){setPlay(false);seek=null;destination=position}
  }
  function tick(now){
@@ -128,11 +130,9 @@
   if(playing){
    position=destination=Math.min(end,position+dt)
    if(position>=end)setPlay(false)
-   reflectScroll()
   }else if(seek){
    position=seek.from+(seek.to-seek.from)*fade(0,1,(now-seek.start)/seek.ms)
-   reflectScroll()
-   if(now>=seek.start+seek.ms)seek=null
+   if(now>=seek.start+seek.ms){seek=null;reflectScroll()}
   }else{
    const delta=destination-position
    // Use a bounded velocity for large flings, with exponential settling.
@@ -142,7 +142,12 @@
   const moving=playing||!!seek||position!==destination
   if(lastPaint!==position||dirty){drawText(position);lastPaint=position}
   if(scene&&!reduced()){
-   if(dirty||moving||now-lastRender>=(mediaOn?14:31)){
+   if(dirty||now>=renderNext-.6){
+    // Reserve GPU time for decoding on high refresh displays. Carry the
+    // fraction into the next deadline so a 60 Hz display never drops to 30.
+    const interval=1000/(moving||mediaOn?60:30)
+    renderNext=(renderNext>now-interval?renderNext:now)+interval
+    if(renderNext>now+interval)renderNext=now+interval
     // Keep decoded video at display cadence and let the resting harbor
     // run at 30 Hz. Never resize the render target to chase frame time.
     mediaOn=scene.syncMedia(position)
@@ -157,7 +162,7 @@
  }
  function suspend(){
   scene?.syncMedia(position,false)
-  mediaOn=false;last=0
+  mediaOn=false;last=0;renderNext=0
   if(frameId)cancelAnimationFrame(frameId)
   frameId=0
  }
@@ -193,7 +198,8 @@
  window.addEventListener('scroll',()=>{
   if(viewer.open||Math.abs(scrollY-autoY)<1.2)return
   const old=destination
-  autoY=-1;haltMotion();destination=map(scrollY/total*chapters.length,1);invalidate()
+  const userPosition=map(scrollY/total*chapters.length,1)
+  autoY=-1;haltMotion();destination=userPosition;invalidate()
   // After a wheel or touch gesture, ease out of uncaptioned parts of the route.
   // Leave deliberate timeline scrubs and the readable part of each scene alone.
   if(!reduced()&&!chapters.some(c=>destination>=c.first+.38&&destination<=c.last-.38)){
