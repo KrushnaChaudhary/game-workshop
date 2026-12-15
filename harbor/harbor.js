@@ -56,8 +56,8 @@
  function renderStill(i){
   if(stillIndex===i)return
   stillIndex=i
-  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=12'
-  fallbackImg.src='assets/d'+i+'.webp?v=12'
+  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=13'
+  fallbackImg.src='assets/d'+i+'.webp?v=13'
  }
  function drawText(t){
   const c=current(t),index=c.i
@@ -219,7 +219,7 @@
   if(rm.matches||!window.WebGL2RenderingContext||location.protocol==='file:'){fallbackMode();return}
   try{
    if(!scene){
-    await Promise.all([script('assets/three.js'),script('scene.js?v=12'),document.fonts.load('800 32px Strong')])
+    await Promise.all([script('assets/three.js'),script('scene.js?v=13'),document.fonts.load('800 32px Strong')])
     scene=await createHarbor(THREE)
    }
    locked=false;play.hidden=false;last=0;clock=position;invalidate()
