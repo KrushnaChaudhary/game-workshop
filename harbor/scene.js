@@ -491,37 +491,52 @@ for(let [x,z,r] of [[-6.4,5.7,2.05],[.524,9.412,1.504],[12.25,5.638,1.729],[20.6
  if(r>2&&x!==55.18)house(g,0,.28,.846,x%2>1?red:blue)
  else tree(g,-.13,0,0,.877,true)
 }
+// The whole span lifts from the far bank. Keep the near landing low so
+// even a camera looking along the bridge sees the tug pass in front.
+const crossings=[]
 function bridge(x){
- const g=group(root,x,0,river(x))
+ const g=group(root,x,0,river(x)),reach=2.33,deck=1.585
  g.rotation.y=H
- const a=new T.Shape()
- a.moveTo(-2.96,.03);a.lineTo(-2.58,.03);a.lineTo(-2.58,2.5);a.absellipse(0,2.5,2.58,1.435,P,0,true);a.lineTo(2.58,.03);a.lineTo(2.96,.03);a.lineTo(2.96,2.5);a.absellipse(0,2.50,2.96,1.78,0,P,false);a.closePath()
- extr(g,yellow,a,0,0,0,1.045,.05)
- for(let i=0;i<=20;i++){
-  let v=P*(i+.1)/20.2,X=2.91*Math.cos(v),Y=2.52+1.798*Math.sin(v)
-  box(g,maple,X,Y,0,.32,.105,1.06,.008,0,0,-Math.atan2(1.79*Math.cos(v),Math.sin(v)*2.91))
- }
- for(let s of [-1,1]){
-  for(let k of [-1,1]){
-   cyl(g,gold,k*2.856,1.97,s*.546,.13,3.88)
-   ball(g,honey,k*2.856,3.95,s*.546,.397)
+ const leaf=pivot(g,reach,deck,0)
+ crossings.push({x,leaf})
+ for(const dir of [-1,1]){
+  box(g,gold,dir*2.51,.758,0,.5,1.516,1.228,.074)
+  for(let j=0;j<8;j++){
+   const y=1.65-j*.205,u=dir*(2.514+j*.344)
+   box(g,yellow,u,y*.5,0,.35,y,1.135,.034)
+   box(g,maple,u,y,0,.351,.103,1.187,.024)
   }
-  let pts=[]
-  for(let j=0;j<=16;j++){
-   let t=.254+(P-.508)*j/16,X=2.916*Math.cos(t),Y=3.49+1.574*Math.sin(t)
-   pts.push([X,Y,.55*s])
-   if(j%2===0)cyl(g,gold,X,Y-.423,.55*s,.054,.864)
-  }
-  tube(g,yellow,pts,.086)
-  for(let k=0;k<7;k++){
-   let X=s*(3.077+.315*k),Y=2.738-k*.387
-   box(g,yellow,X,Y*.5,0,.325,Y,1.032,.025);box(g,maple,X,Y,0,.334,.101,1.079,.028)
-  }
-  for(let z of [-.543,.543]){
-   tube(g,gold,[[s*2.85,3.911,z],[s*3.17,3.48,z],[s*4.969,1.18,z]],.056)
-   for(let k=0;k<3;k++)cyl(g,gold,s*(3.71+k*.63),2.33-.787*k,z,.055,.922)
+  for(const z of [-.55,.55]){
+   strut(g,gold,[dir*2.52,2.194,z],[dir*4.94,.752,z],.048)
+   for(let j=0;j<=3;j++){
+    const u=dir*(2.54+.69*j),y=1.936-.41*j
+    cyl(g,gold,u,y,z,.059,.528)
+   }
+   ball(g,honey,dir*2.54,2.205,z,.199)
   }
  }
+ for(let j=0;j<16;j++)box(leaf,j%4?maple:wood,-(j+.5)*reach/8,.069,0,reach/8-.012,.119,1.085,.019)
+ for(const side of [-1,1]){
+  const z=.531*side
+  box(leaf,yellow,-reach,-.064,z,reach*2,.294,.152,.051)
+  box(leaf,redD,-reach,-.173,z,reach*2-.1,.076,.166,.03)
+  for(let i=0;i<7;i++)cyl(leaf,gold,-.16-.723*i,.382,z,.046,.644)
+  box(leaf,yellow,-reach,.697,z,4.57,.12,.129,.059)
+  cyl(g,navy,reach,deck,.621*side,.321,.174,2)
+  cyl(g,metal,reach,deck,.725*side,.224,.067,2)
+  cyl(g,red,reach,deck,.771*side,.125,.066,2)
+  cyl(g,navy,2.46,2.179,.703*side,.072,1.062)
+  cyl(g,yellow,2.46,2.684,.703*side,.169,.154)
+  ball(g,red,2.46,2.822,.703*side,.263,.297,.263)
+ }
+ // In the raised position the underside faces the lens.
+ for(let i=0;i<4;i++){
+  const a=-.05-i*1.14,b=a-1.14
+  box(leaf,gold,a,-.068,0,.108,.199,1,.026)
+  for(let s of [-1,1])strut(leaf,yellow,[a,-.097,s*.494],[b,-.097,-s*.494],.065)
+ }
+ box(leaf,red,-4.608,-.033,0,.108,.254,1.083,.036)
+ for(let s of [-1,1])cyl(leaf,milk,-4.347,.702,.531*s,.082,.193,1)
 }
 bridge(3.53);bridge(dockX(22.905))
 const boat=pivot(root)
@@ -740,7 +755,7 @@ for(const s of [-1,1]){
 }
 box(instrument,navy,0,4.123,.495,7.76,1.244,.541,.254)
 box(instrument,royal,0,4.123,.742,7.511,1.086,.194,.093)
-sign(instrument,0,4.159,.85,6.854,.82,'400 LEVELS','#ffdd58',900)
+sign(instrument,0,4.159,.85,6.854,.82,'A/B LEVEL SETS','#ffdd58',900)
 const dials=[]
 for(let side of [-1,1]){
  const g=group(instrument,side*2.368,7.064,.12)
@@ -767,7 +782,7 @@ for(let side of [-1,1]){
   }
   q.textAlign='center';q.fillStyle=ink
   q.font='900 163px Strong, Arial';q.fillText(value+'%',0,187,465)
-  q.fillStyle='#203458';q.font='870 43px Strong, Arial';q.fillText('DIFFERENT',0,249,359)
+  q.fillStyle='#203458';q.font='870 51px Strong, Arial';q.fillText('VS LIVE',0,247,368)
  })
  const faceMat=new T.MeshBasicMaterial({map:face})
  object(g,new T.CircleGeometry(1.86,88),faceMat,0,0,.521,1,1,1,0,0,0,false)
@@ -782,7 +797,7 @@ for(let side of [-1,1]){
  }
  box(g,navy,0,-1.946,.575,3.536,.821,.478,.207)
  box(g,paint,0,-1.936,.796,3.401,.688,.177,.087)
- sign(g,0,-1.931,.896,2.897,.497,control?'CONTROL':'REORDER')
+ sign(g,0,-1.931,.896,3.119,.468,control?'V18 CONTROL':'V19 REORDER')
  dials.push({hand,value})
 }
 await yieldFrame()
@@ -1420,8 +1435,8 @@ const stops=[
  [14.35,19.089,5.509,7.671,18.939,4.821,-4.584,.141,37.04,56],
  [15.778,21.028,6.086,10.167, 22.029,3.75,1.167,.017,47,64],
  [16.94,23.155,8.984,10.694,27.201,4.231,-2.154,.082,43,79],
- [18.527,28.293,8.227,14.736,30.777,5.771,-4.081,.175,41.493,79],
- [20.07,30.291,7.367,14.159,30.845,5.833,-4.041,.174,41.58,78],
+ [18.527,28.293,8.227,14.736,30.777,5.362,-4.081,.175,44.84,79],
+ [20.07,30.291,7.367,14.159,30.845,5.427,-4.041,.174,44.92,78],
  [21.962,32.08,8.473,8.563,30.817,7.883,-5.34,.163,34.8,72],
  [22.956,33.005,8.713,8.464,31.065,7.973,-5.332,.157,35.35,72],
  [24.724,35.091,6.465,5.654,36.567,3.851,-1.625,.016,42.6,69],
@@ -1429,8 +1444,8 @@ const stops=[
  [27.54,43.125,6.573,8.275,45.663,4.916,-4.158,-.137,42,78],
  [28.67,45.871,5.661,8.67,46.296,4.873,-4.105,-.191,37.382,77.64],
  [31.73,47.325,5.045,8.921,46.282,4.854,-4.091,-.189,37.148,77.434],
- [34.07,51.134,9.746,13.461,44.206,3.446,-2.149,-.091,40,76],
- [35.124,52.434,10.453,13.88,45.41,3.163,-1.39,-.086,41,76],
+ [34.07,51.134,9.746,13.461,44.206,2.942,-2.149,-.17,47.28,76],
+ [35.124,52.434,10.453,13.88,45.41,2.656,-1.39,-.169,47.78,76],
  [36.67,54.32,7.154,10.632,54.232,3.452,-1.721,.004,46,74],
  [38.11,57.81,5.236,9.873,61.623,4.253,-3.575,.133,44,89],
  [39.642,61.166,6.791,9.664,61.983,4.58,-3.439,.189,44.05,86],
@@ -1486,7 +1501,7 @@ function cameraPath(t){
  }
  return mid.map(x=>x/16)
 }
-const tugPath=[[0,-3.34],[2,-.242],[3.6,1.826],[5.98,6.8],[9,11.2],[13.96,18.036],[15.73,22.134],[20,30.452],[24.3,36.29],[28.2,42.44],[35.5,50.314],[38,55.98],[39.65,57.327],[42,59.042],[45.5,66.38],[49,74.14],[53.2,79.26],[55.78,83.45],[58,86.4],[61,88.894],[64,90.73]]
+const tugPath=[[0,-3.34],[2,-.242],[3.6,1.826],[5.98,6.8],[9,11.2],[13.96,18.036],[15.73,22.134],[20,30.452],[24.3,36.29],[28.2,40.986],[30.72,41.79],[35.5,50.314],[38,55.98],[39.65,57.327],[42,59.042],[45.5,66.38],[49,74.14],[53.2,79.26],[55.78,83.45],[58,86.4],[61,88.894],[64,90.73]]
 for(const key of tugPath)if(key[0]>14.35){key[0]+=10;key[1]+=extension}
 tugPath.splice(6,0,[17.3,23.612],[20.59,29.122],[23.96,18.036+extension])
 let previousPosition=-1,previousAspect=0
@@ -1499,6 +1514,9 @@ function act(progress,s){
   c.mesh.rotation.z=.036*Math.sin(f*2.28)
  }
  const bx=spline(tugPath,progress)[1]
+ // Drive the hinges from distance, so reversing and timeline scrubbing
+ // give exactly the same clearance as travelling downstream.
+ for(const {x,leaf} of crossings)leaf.rotation.z=-1.416*step(4.35,1.98,Math.abs(x-bx))
  let dy=Math.atan(slope(bx))
  boat.position.set(bx,waterY+.058+.034*Math.cos(2.971*s),river(bx))
  boat.rotation.set(.043*Math.sin(s*2),-dy,.031*Math.cos(s*2.506),'YXZ')
@@ -1570,7 +1588,15 @@ function act(progress,s){
  ground.color.set(0xf7d6bb).lerp(nightBlue,cobalt)
 
  const [_,x,y,z,u,v,k,shift,f,fp]=cameraPath(progress)
- cam.position.set(x,y,z);cam.lookAt(u,v,k)
+ // Follow the wheelhouse through each crossing, leaving room for the
+ // bottom navigation. Ease back to the project sightline before its caption.
+ const crossing=step(2.42,3.82,progress)*step(5.94,4.69,progress)
+  +step(24.21,25.71,progress)*step(27.64,26.18,progress)
+  +step(44.74,46.34,progress)*step(48.72,47.17,progress)
+  +step(65.19,66.37,progress)*step(69.32,67.64,progress)
+ const framing=crossing*(portrait?.56:.74)
+ const gaze=V(u,v,k).lerp(V(bx,2.38,boat.position.z),framing)
+ cam.position.set(x,y,z);cam.lookAt(gaze)
  followSun(u)
  const ww=canvas.width,hh=canvas.height,aspect=ww/hh
  cam.fov=portrait?2*Math.atan(Math.tan(fp*P/360)*Math.max(.97,.494/aspect))*180/P:2*Math.atan(Math.tan(f*P/360)*Math.max(1,Math.min(1.659,1.757/aspect)))*180/P
@@ -1579,7 +1605,7 @@ function act(progress,s){
  if(previousPosition!==progress||previousAspect!==aspect){
   cull();previousPosition=progress;previousAspect=aspect
  }
- uni.focal.value=cam.position.distanceTo(V(u,v,k))
+ uni.focal.value=cam.position.distanceTo(gaze)
  uni.blur.value=portrait?.76:.94
  renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(post,sampleCam)
 }

@@ -50,13 +50,14 @@
  let destination=(byId(location.hash.slice(1))||chapters[0]).t,position=destination
  let mediaOn=false,fadeValue=-1,toneValue=-1,dragging=false
  let settle=0,renderNext=0
- let aimY=0,touchOrigin=0,coast=null,gestureDirection=0,travelled=0
+ let aimY=0,touchOrigin=0,coast=null,gestureDirection=0
+ let carry=null,extra=0,velocity=0,tailTimer=0
  const fallback=$('#still'),fallbackImg=$('#still img'),wash=$('#wash')
  function renderStill(i){
   if(stillIndex===i)return
   stillIndex=i
-  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=9'
-  fallbackImg.src='assets/d'+i+'.webp?v=9'
+  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=11'
+  fallbackImg.src='assets/d'+i+'.webp?v=11'
  }
  function drawText(t){
   const c=current(t),index=c.i
@@ -111,11 +112,11 @@
   else window.removeEventListener('wheel',takeWheel)
  }
  function setPlay(v){
-  clearTimeout(settle);coast=null;gestureDirection=0;travelled=0
+  clearTimeout(settle);coast=null;gestureDirection=0;extra=0
   if(playing&&!v)reflectScroll()
   playing=v&&!reduced()
   watchTakeover(playing)
-  if(playing){seek=null;last=performance.now();if(position>end-.04)position=destination=0}
+  if(playing){carry=null;seek=null;last=performance.now();if(position>end-.04)position=destination=0}
   play.title=playing?'Pause camera tour':'Play camera tour'
   play.setAttribute('aria-label',play.title)
   play.querySelector('use').setAttribute('href',playing?'#pause':'#play')
@@ -123,7 +124,7 @@
  }
  function jump(c,animate=false){
   if(!c)return
-  setPlay(false);closeMenu()
+  setPlay(false);carry=null;closeMenu()
   destination=c.t
   if(animate&&!reduced()&&Math.abs(position-c.t)<8){
    watchTakeover(true)
@@ -163,9 +164,10 @@
    if(position>=end)setPlay(false)
   }else if(seek){
    const u=clamp((now-seek.start)/seek.ms)
-   // A brief pickup with a longer, soft landing for explicit chapter jumps.
-   position=seek.from+(seek.to-seek.from)*(fade(0,1,u)+1.55*u*u*(1-u)*(1-u))
-   if(now>=seek.start+seek.ms){seek=null;watchTakeover(false);reflectScroll()}
+   // Preserve the approach speed of a glide. The final tangent is zero.
+   const ease=fade(0,1,u)+(seek.snap?seek.speed:1.55*u)*u*(1-u)*(1-u)
+   position=seek.from+(seek.to-seek.from)*ease
+   if(u===1){position=destination;seek=null;watchTakeover(false);reflectScroll()}
   }else{
    const delta=destination-position
    // Touch follows the finger closely. Wheel notches ease in over several
@@ -174,7 +176,9 @@
    const gain=dragging?42:coast?26:21
    const stride=h*(dragging?32:16+clamp((Math.abs(delta)-5)*2,0,20))
    const follow=delta*(1-Math.exp(-gain*h))
-   position+=reduced()||Math.abs(delta)<.006?delta:stride*Math.tanh(follow/Math.max(.0001,stride))
+   const move=reduced()||Math.abs(delta)<.006?delta:stride*Math.tanh(follow/Math.max(.0001,stride))
+   position+=move
+   velocity=dt>0?move/dt:0
   }
   const moving=playing||!!seek||position!==destination
   if(lastPaint!==position||dirty){drawText(position);lastPaint=position}
@@ -215,7 +219,7 @@
   if(rm.matches||!window.WebGL2RenderingContext||location.protocol==='file:'){fallbackMode();return}
   try{
    if(!scene){
-    await Promise.all([script('assets/three.js'),script('scene.js?v=9'),document.fonts.load('800 32px Strong')])
+    await Promise.all([script('assets/three.js'),script('scene.js?v=11'),document.fonts.load('800 32px Strong')])
     scene=await createHarbor(THREE)
    }
    locked=false;play.hidden=false;last=0;clock=position;invalidate()
@@ -240,33 +244,48 @@
   if(performance.now()-lastRender>18)dirty=true
   schedule()
  }
- function landCaption(){
-  // Only ease into a caption already being approached. No chapter jump
-  // from a small nudge, no pull backwards, no snap on timeline scrubs.
-  if(!reduced()&&gestureDirection){
-   for(let i=1;i<chapters.length;i++){
-    const a=chapters[i-1].last-captionRamp,b=chapters[i].first+captionRamp
-    if(destination<=a||destination>=b)continue
-    const arrival=gestureDirection>0?b:a
-    const correction=scrollAt(arrival)-aimY
-    const reach=Math.min(total/unitCount*.16,travelled*.8)
-    if(Math.abs(arrival-destination)<=(b-a)*.5&&Math.abs(correction)<=reach){
-     aimAt(aimY+correction)
-    }
-    break
-   }
-  }
-  gestureDirection=0;travelled=0
+ // Mobile browsers can keep reporting momentum for seconds after the
+ // short camera glide ends. Ignore only that tail, never a new gesture.
+ function endTail(){
+  clearTimeout(tailTimer);tailTimer=0
+  if(!seek&&!playing&&!dragging)reflectScroll(destination)
+ }
+ function waitForRest(){
+  clearTimeout(tailTimer)
+  tailTimer=setTimeout(endTail,150)
  }
  function finishGesture(){
   if(viewer.open||playing||seek||dragging)return
-  landCaption()
-  coast=null
-  if(Math.abs(aimY-nativeY)>.51)reflectScroll(destination)
+  const dir=gestureDirection
+  if(coast)waitForRest()
+  gestureDirection=0;coast=null
+  if(!tailTimer&&Math.abs(aimY-nativeY)>.51)reflectScroll(destination)
+  if(!dir||reduced())return
+  const now=performance.now(),nearest=closest(destination)
+  // A full swipe always stands on its own. Use the accumulated notches
+  // only if this gesture would return to the same chapter again.
+  const y=nearest===carry?.chapter?clamp(aimY+extra,0,total):aimY
+  const chapter=y===aimY?nearest:closest(timeAt(y*unitCount/total))
+  extra=0
+  // Only retain input lost to a backwards correction. Never add it to
+  // camera travel during a gesture, or carry it across a change of direction.
+  carry=(y-scrollAt(chapter.t))*dir>0?{dir,y,chapter,until:now+1100}:null
+  // The opening and closing panoramas already have room to look around.
+  if(destination<=2.48||destination>=68.61)return
+  const target=chapter.id==='home'?2.14:chapter.id==='contact'?69.44:chapter.t
+  const delta=target-position
+  destination=target
+  if(Math.abs(delta)<.015){reflectScroll(target);invalidate();return}
+  const ms=clamp(184+165*Math.sqrt(Math.abs(delta)),224,660)
+  const speed=clamp(velocity*ms/(1000*delta),0,2.4)
+  seek={from:position,to:target,start:now,ms,speed,snap:true}
+  watchTakeover(true)
+  invalidate()
  }
  window.addEventListener('scroll',()=>{
   const y=clamp(scrollY,0,total)
   if(viewer.open||Math.abs(y-nativeY)<.5)return
+  if(tailTimer){nativeY=y;waitForRest();return}
   const delta=y-nativeY,dir=Math.sign(delta)
   nativeY=y
   clearTimeout(settle)
@@ -274,33 +293,35 @@
   if(coast){
    // Compress only the inertial tail after release, never the actual drag.
    // Longer drags have already covered more ground, so coast less.
-   if(!coast.done){
-    const drift=y-coast.from
-    const travel=coast.limit*(1-Math.exp(-Math.abs(drift)/coast.limit))
-    aimAt(coast.target+Math.sign(drift)*travel)
-    coast.done=performance.now()-coast.start>=188||Math.abs(drift)>2.6*coast.limit
-    if(coast.done){
-     // End the glide once, even if the phone keeps emitting scroll events.
-     landCaption()
-     reflectScroll(destination)
-    }
+   const drift=y-coast.from
+   const travel=coast.limit*(1-Math.exp(-Math.abs(drift)/coast.limit))
+   aimAt(coast.target+Math.sign(drift)*travel)
+   if(performance.now()-coast.start>=188||Math.abs(drift)>2.6*coast.limit){
+    finishGesture()
+    return
    }
   }else{
    const reverse=(destination-position)*dir<-.012
    if(reverse)aimY=scrollAt(position)
-   if(gestureDirection!==dir)travelled=0
-   travelled+=Math.abs(delta)
-   gestureDirection=dir
+   if(gestureDirection!==dir){
+    // Count consecutive small wheel notches toward the next midpoint even
+    // when the camera has already eased partway back between notches.
+    if(carry&&(gestureDirection||dir!==carry.dir||performance.now()>=carry.until))carry=null
+    extra=carry?dir*Math.max(0,(carry.y-aimY)*dir):0
+    gestureDirection=dir
+   }
    aimAt(aimY+delta)
   }
-  if(!dragging)settle=setTimeout(finishGesture,coast?58:83)
+  if(!dragging)settle=setTimeout(finishGesture,coast?86:164)
  },{passive:true})
  window.addEventListener('wheel',e=>{
   if(viewer.open||e.ctrlKey||!e.deltaY)return
-  clearTimeout(settle)
+  if(tailTimer)endTail()
+  if(!dragging&&gestureDirection){clearTimeout(settle);settle=setTimeout(finishGesture,164)}
   if(coast){coast=null;reflectScroll()}
  },{passive:true})
  window.addEventListener('touchstart',e=>{
+  if(tailTimer)endTail()
   if(viewer.open||e.target===range)return
   const control=e.target.closest('button,a,input')
   if(!control||(!playing&&!seek)){
@@ -308,7 +329,7 @@
    destination=position
    reflectScroll()
   }
-  gestureDirection=0;travelled=0
+  gestureDirection=0;extra=0
   dragging=true;touchOrigin=nativeY
  },{passive:true})
  function release(e){
@@ -318,10 +339,10 @@
   if(!reduced()){
    const unit=total/unitCount,drag=Math.abs(nativeY-touchOrigin)/unit
    const limit=unit*clamp(.7-.49*drag,.09,.34)
-   coast={from:nativeY,target:aimY,start:performance.now(),limit,done:false}
+   coast={from:nativeY,target:aimY,start:performance.now(),limit}
   }
   clearTimeout(settle)
-  settle=setTimeout(finishGesture,54)
+  settle=setTimeout(finishGesture,86)
  }
  for(const name of ['touchend','touchcancel'])window.addEventListener(name,release,{passive:true})
  let width=innerWidth,height=innerHeight,resizeDelay
@@ -344,7 +365,7 @@
  })
  play.onclick=()=>setPlay(!playing)
  next.onclick=()=>advance(1)
- range.oninput=()=>{haltMotion();destination=position=+range.value;reflectScroll();invalidate()}
+ range.oninput=()=>{haltMotion();carry=null;gestureDirection=0;destination=position=+range.value;reflectScroll();invalidate()}
  document.addEventListener('visibilitychange',()=>document.hidden?suspend():invalidate())
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallbackMode()})
  canvas.addEventListener('webglcontextrestored',start)
@@ -397,6 +418,7 @@
   if(item.url)links.append(link('Full project',item.url))
   for(const [label,url] of item.links)if(/^https?:\/\//.test(url))links.append(link(label,url))
   if(links.children.length)article.append(links)
+  if(item.id==='level-decoder')article.append($('#level-sets').content.cloneNode(true))
   if(item.steps?.length){
    article.append(el('h3',item.type==='Game'?'How it plays':'How it works'))
    if(item.id==='pressureglass-taskkeel')article.lastElementChild.textContent='How I worked with agents'
@@ -479,7 +501,7 @@
  let pressed
  canvas.addEventListener('pointerdown',e=>{
   // A touch braking a swipe shouldn't also open the passing game.
-  const braking=e.pointerType==='touch'&&((coast&&!coast.done)||Math.abs(position-destination)>.1)
+  const braking=e.pointerType==='touch'&&(coast||Math.abs(position-destination)>.1)
   pressed=braking?null:[e.clientX,e.clientY]
  })
  canvas.addEventListener('pointercancel',()=>{pressed=null})

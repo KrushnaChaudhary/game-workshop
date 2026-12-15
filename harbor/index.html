@@ -13,13 +13,13 @@
 <link rel="icon" href="assets/boat.svg" type="image/svg+xml">
 <link rel="preload" href="assets/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../art/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="harbor.css?v=10">
+<link rel="stylesheet" href="harbor.css?v=11">
 <link rel="preload" as="script" media="(prefers-reduced-motion:no-preference)" href="assets/three.js">
-<link rel="preload" as="script" media="(prefers-reduced-motion:no-preference)" href="scene.js?v=9">
+<link rel="preload" as="script" media="(prefers-reduced-motion:no-preference)" href="scene.js?v=11">
 <link rel="preload" as="image" media="(prefers-reduced-motion:no-preference)" href="assets/daylight.webp" crossorigin>
 <link rel="preload" as="image" media="(prefers-reduced-motion:no-preference)" href="assets/jelly.webp" fetchpriority="low" crossorigin>
 <script defer src="work.js"></script>
-<script defer src="harbor.js?v=10"></script>
+<script defer src="harbor.js?v=11"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -28,7 +28,7 @@
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14m9-14v14"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 </svg>
-<div class="stage" aria-hidden="true"><picture id="still"><source media="(max-aspect-ratio:97/100)" srcset="assets/p0.webp?v=9"><img fetchpriority="high" alt="" src="assets/d0.webp?v=9"></picture><canvas id="film"></canvas><div id="wash"></div></div>
+<div class="stage" aria-hidden="true"><picture id="still"><source media="(max-aspect-ratio:97/100)" srcset="assets/p0.webp?v=11"><img fetchpriority="high" alt="" src="assets/d0.webp?v=11"></picture><canvas id="film"></canvas><div id="wash"></div></div>
 <header id="mast">
  <a class="brand" href="#home" aria-label="Krushna Chaudhary, back to the lighthouse">Krushna <span>Chaudhary</span></a>
  <nav id="nav" aria-label="Portfolio"><a href="#games">Games</a><a href="#decoder">Level Decoder</a><a href="#studio">Ad Studio</a><a href="#agents">AI agents</a><a href="#story">My story</a><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé <svg class="north"><use href="#arrow"/></svg></a></nav>
@@ -85,10 +85,10 @@
   <div class="links"><button data-open="level-decoder">Watch Level Decoder</button><button data-list="Tool">All tools</button></div>
  </section>
  <section id="inspect" data-time="32.19" data-start="30.82" data-end="33.52" data-label="Compare level sets" data-project="level-decoder">
-  <p class="kicker">Level Decoder <i></i> A/B tests</p>
-  <h2>What <strong>changed?</strong></h2>
-  <p>I found three level sets in one build. Compared with live, the control changed 6% of levels. The reorder changed 52%.</p>
-  <div class="links"><button data-open="level-decoder">See the analysis</button><button data-list="Tool">All tools</button></div>
+  <p class="kicker">Level Decoder <i></i> A/B testing</p>
+  <h2>Three <strong>level sets</strong></h2>
+  <p>I found two A/B test sets alongside the 400 live levels. Control changed 6% of them. Reorder changed 52%.</p>
+  <div class="links"><button data-open="level-decoder">Compare the sets</button><button data-list="Tool">All tools</button></div>
  </section>
  <section id="studio" class="right" data-time="39.63" data-start="36.96" data-end="42.99" data-label="Ad Studio" data-project="ad-studio">
   <p class="kicker">AI tools <i></i> Playable ads</p>
@@ -127,6 +127,18 @@
   <div class="links"><a href="https://www.linkedin.com/in/krushna-chaudhary/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/KrushnaChaudhary" target="_blank" rel="noopener">GitHub ↗</a><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></div>
  </section>
 </main>
+<template id="level-sets">
+ <table class="sets">
+  <caption>A/B test sets in one build</caption>
+  <thead><tr><th scope="col">Level set</th><th scope="col">Changed<br>vs live</th><th scope="col">Hard</th><th scope="col">Very<br>hard</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">V18 Live</th><td>Baseline</td><td>74</td><td>39</td></tr>
+   <tr><th scope="row">V18 Control</th><td>6%</td><td>74</td><td>39</td></tr>
+   <tr><th scope="row">V19 Reorder</th><td>52%</td><td>58</td><td>50</td></tr>
+  </tbody>
+ </table>
+ <p>Each set has 400 levels. The reorder has 16 fewer hard puzzles than the live set, but 11 more very hard ones.</p>
+</template>
 <footer>
  <button id="tour" title="Play camera tour" aria-label="Play camera tour"><svg><use href="#play"/></svg></button>
  <button id="advance"><span>Scroll to explore</span> <svg class="down"><use href="#arrow"/></svg></button>

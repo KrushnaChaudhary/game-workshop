@@ -127,6 +127,14 @@ article ul{padding-left:1.3em}
 article li{margin:.5em 0}
 article li::marker{color:var(--red)}
 article b{font-weight:810}
+.sets{margin:1.65em 0 1em;width:100%;border-collapse:collapse;font-size:clamp(13px,1.15vw,18px);font-variant-numeric:tabular-nums;line-height:1.22}
+.sets caption{font:400 1.37em/1.08 Titan,Arial,sans-serif;text-align:left;letter-spacing:-.035em;margin-bottom:.75em}
+.sets :is(td,th){text-align:right;padding:.66em .26em;border-bottom:1px solid #11275830}
+.sets th:first-child{text-align:left;padding-left:0}
+.sets thead{color:#345186;font-size:.94em}
+.sets tbody th{font-weight:810}
+.sets tbody tr:nth-child(2) :is(th,td:first-of-type){color:#006c62;font-weight:810}
+.sets tbody tr:nth-child(3) :is(th,td:first-of-type){color:var(--red);font-weight:810}
 .detail-links{margin-top:22px}
 @media (max-width:1080px){:root{--edge:4vw}header,nav{gap:1.8vw}.brand{font-size:1.86vw}header{font-size:1.26vw}.links{gap:1.45vw;font-size:1.426vw}#home .links{font-size:1.34vw}}
 @media (max-aspect-ratio:97/100),(max-width:760px){
