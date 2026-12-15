@@ -38,8 +38,8 @@
  function renderStill(i){
   if(stillIndex===i)return
   stillIndex=i
-  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=7'
-  fallbackImg.src='assets/d'+i+'.webp?v=7'
+  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=9'
+  fallbackImg.src='assets/d'+i+'.webp?v=9'
  }
  function drawText(t){
   const c=current(t),index=c.i
@@ -125,6 +125,8 @@
  function tick(now){
   frameId=0
   if(viewer.open||document.hidden)return
+  // The HTML captions and 3D camera share one presentation deadline.
+  if(scene&&!reduced()&&!dirty&&now<renderNext-.6){schedule();return}
   const dt=Math.min(.082,(now-(last||now))/1000)
   last=now
   if(playing){
@@ -178,7 +180,7 @@
   if(rm.matches||!window.WebGL2RenderingContext||location.protocol==='file:'){fallbackMode();return}
   try{
    if(!scene){
-    await Promise.all([script('assets/three.js'),script('scene.js?v=7'),document.fonts.load('800 32px Strong')])
+    await Promise.all([script('assets/three.js'),script('scene.js?v=9'),document.fonts.load('800 32px Strong')])
     scene=await createHarbor(THREE)
    }
    locked=false;play.hidden=false;last=0;clock=position;invalidate()
