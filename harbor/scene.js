@@ -135,14 +135,52 @@ function cull(){
   mesh.visible=count>0
  }
 }
+// Pack the painted parts of each little wooden figure into one indexed
+// mesh per joint. A moving hand costs one draw including its sleeve and cuff.
+const enamel=mat(0xffffff,.415,.025,{vertexColors:true})
+function painted(...args){
+ const g=pivot(...args)
+ g.userData.paint=[]
+ return g
+}
+function packPainted(g){
+ const parts=g.userData.paint
+ let size=0,count=0
+ for(const {shape} of parts){
+  size+=shape.attributes.position.count
+  count+=shape.index?.count??shape.attributes.position.count
+ }
+ const xyz=new Float32Array(size*3),normals=new Float32Array(size*3),colors=new Float32Array(size*3)
+ const indices=size<65536?new Uint16Array(count):new Uint32Array(count)
+ const p=V(),normal=new T.Matrix3(),geometry=new T.BufferGeometry()
+ let start=0,j=0
+ for(const {shape,color,mat} of parts){
+  const a=shape.attributes,ix=shape.index
+  normal.getNormalMatrix(mat)
+  for(let i=0;i<a.position.count;i++){
+   const base=(start+i)*3
+   p.fromBufferAttribute(a.position,i).applyMatrix4(mat).toArray(xyz,base)
+   p.fromBufferAttribute(a.normal,i).applyNormalMatrix(normal).toArray(normals,base)
+   color.toArray(colors,base)
+  }
+  if(ix)for(let i=0;i<ix.count;i++)indices[j++]=start+ix.getX(i)
+  else for(let i=0;i<a.position.count;i++)indices[j++]=start+i
+  start+=a.position.count
+ }
+ geometry.setIndex(new T.BufferAttribute(indices,1))
+ for(const [key,values] of [['position',xyz],['normal',normals],['color',colors]])geometry.setAttribute(key,new T.BufferAttribute(values,3))
+ object(g,geometry,enamel,0,0,0)
+ delete g.userData.paint
+}
 function bake(){
  // Fold stationary subassemblies into their local bay so props retain depth at grazing angles.
- const bins=new Map();root.updateMatrixWorld(true)
+ const bins=new Map(),figures=new Set();root.updateMatrixWorld(true)
  for(let {g,m,cast,shape,parts} of savings.values()){
   let v=g;while(v!==root&&!v.userData.pivot)v=v.parent
   const local=v.matrixWorld.clone().invert().multiply(g.matrixWorld)
   for(let mat of parts){
    mat.premultiply(local)
+   if(v.userData.paint){figures.add(v);v.userData.paint.push({shape,color:m.color,mat});continue}
    let k=[shape.id,m.id,cast,v.id,v===root?Math.floor(mat.elements[12]/10):0].join('/')
    if(!bins.has(k))bins.set(k,{v,m,cast,shape,mm:[]});bins.get(k).mm.push(mat)
   }
@@ -153,6 +191,7 @@ function bake(){
   o.matrixAutoUpdate=false;o.castShadow=cast;o.receiveShadow=true;v.add(o)
   if(v===root)trackInstances(o,shape,mm)
  }
+ for(const g of figures)packPainted(g)
  savings.clear()
 }
 function pivot(...args){let o=group(...args);o.userData.pivot=true;return o}
@@ -568,15 +607,17 @@ cyl(boat,redD,-.685,1.228,0,.176,.765)
 cyl(boat,rubber,-.685,1.573,0,.214,.181)
 cyl(boat,white,-.685,1.326,0,.178,.141)
 cyl(boat,metal,.104,1.704,0,.03,.34);ball(boat,yellow,.104,1.909,0,.151)
-cyl(boat,blue,.973,.586,0,.087,.205);cyl(boat,blue,.973,.685,0,.122,.054)
 const foam=[],puffs=[]
 for(let i=0;i<44;i++)foam.push(object(boat,bead,white,0,0,0,1,1,1,0,0,0,false))
 for(let i=0;i<4;i++)puffs.push(object(boat,sphere,white,0,0,0,1,1,1,0,0,0,false))
+// On the tight bends stagger the two banks. A constant spacing put
+// several buoys inside the sweep of the tug's rubber fenders.
+const buoyBends={2:-3.85,5:1.58,12:14.39,27:45.14,28:49.19,30:52.91,35:60.95,36:64.77,43:79.47,45:82.05,58:110.07}
 const buoys=[]
 for(let j=0;j<61;j++){
- let x=-9+j*2.04
- if(Math.abs(x-3.53)<1||Math.abs(x-dockX(22.9))<1||Math.abs(x-dockX(53.51))<1||Math.abs(x-dockX(85.4))<1)continue
- let b=pivot(root,x,waterY,river(x)+1.262*(j%2?1:-1));buoys.push(b)
+ const x=buoyBends[j]??(-9+j*2.04)
+ if(j===3||j===55||Math.abs(x+.86)<.9||Math.abs(x-dockX(91.14))<.9||Math.abs(x-3.53)<1||Math.abs(x-dockX(22.9))<1||Math.abs(x-dockX(53.51))<1||Math.abs(x-dockX(85.4))<1)continue
+ let b=pivot(root,x,waterY,river(x)+1.305*(j%2?1:-1));buoys.push(b)
  ball(b,yellow,0,.045,0,.42,.444,.42);tor(b,milk,0,.076,0,.217,.028,true)
  cyl(b,gold,0,.291,0,.027,.137);tor(b,metal,0,.398,0,.072,.023)
 }
@@ -703,10 +744,11 @@ for(let j=0;j<gameX.length;j++){
   ['AQUA JAM','COLOR BLOCK RUSH','GIFT STACK','PACK IT SHUT!','FLOAT OUT','PAINT BY LOGIC'][j],yaw[j])
 }
 for(let [x,j] of [[-8.1,1],[-2.25,0],[3.159,2],[8.44,1],[13.535,2],[18.91,0],[24.124,1]]){
+ tree(games,x,0,-1.35,1.313,true)
+ if(j===0||x===3.159||x===13.535)continue
  crate(games,x,0,1.637,.748,[yellow,blue,red][j],.11)
  crate(games,x,.756,1.637,.562,[mint,red,white][j],-.2)
  crate(games,x+.515,0,2.06,.454,honey,-.22)
- tree(games,x,0,-1.35,1.313,true)
 }
 const parcels=[]
 for(let i=0;i<3;i++){
@@ -1117,6 +1159,7 @@ crate(transfer,0,0,0,.798,yellow)
 // Mini golf. The photo sits on the course beside a moving windmill.
 const millIsland=island(dockX(71.865),-5.003,2.616,1.24,false)
 const mill=group(millIsland,-.149,0,-.379)
+mill.rotation.y=-.713
 cyl(mill,milk,0,1.981,0,1.721,3.962,0,1.007,48)
 cyl(mill,red,0,.315,0,1.747,.58,0,1.681,48)
 tor(mill,wood,0,.651,0,1.632,.084,true)
@@ -1131,6 +1174,7 @@ for(let i=0;i<5;i++){
  ball(a,metal,.154,1.181,1.668,.071)
 }
 const vanes=pivot(mill,0,3.969,1.588)
+vanes.scale.set(.861,.861,1)
 cyl(vanes,navy,0,0,-.336,.275,1.04,2)
 cyl(vanes,red,0,0,.028,.509,.433,2)
 cyl(vanes,yellow,0,0,.273,.28,.164,2)
@@ -1148,22 +1192,23 @@ oval(wood,.619,6.467,1.24,3.544)
 oval(maple,1.171,6.62,.293,3.611)
 oval(sage,1.319,6.489,.148,3.483)
 const album=pivot(course)
-box(course,planks,.239,1.524,-1.026,8.047,.352,1.46,.15)
-box(course,field,.239,1.702,-1.026,7.826,.045,1.21,.02)
+// The planter ends before the caddy and the golfer's stance.
+box(course,planks,-.372,1.524,-1.026,6.824,.352,1.46,.15)
+box(course,field,-.372,1.702,-1.026,6.604,.045,1.21,.02)
 const savedSeed=seed
 const flowerBox=pivot(course,.239,1.713,-1.026)
-for(let j=0;j<11;j++){
- const x=-3.461+j*.692
+for(let j=0;j<10;j++){
+ const x=-3.461+j*.676
  bush(flowerBox,x,0,.163*Math.cos(4*j),.414+(j%3)*.043,j%3?field:sage,j%3!==1)
  if(j%3===1)tree(flowerBox,x,.011,-.227,.712+j*.027,true)
 }
 seed=savedSeed
-const photo=group(album,.281,4.617,-1.092);photo.rotation.set(-.106,-.124,.072)
+const photo=group(album,.281,5.822,-1.396);photo.rotation.set(-.106,-.04,.072)
 box(photo,maple,0,0,-.105,7.611,5.583,.393,.183)
 box(photo,white,0,0,.079,7.578,5.529,.223,.109)
 mural(photo,0,.237,.196,7.271,4.844,.089,golfTex)
 sign(photo,0,-2.441,.201,6.451,.389,'Mini Golf     /     Roblox     /     5 courses','#142653',840)
-for(let j of [-1,1])box(album,wood,j*2.164+.239,1.95,-1.293,.278,1.126,.659,.083)
+for(let j of [-1,1])box(album,wood,j*2.164+.239,2.571,-1.487,.278,2.365,.393,.083)
 const lane=[[-5.03,.489],[-3.72,1.727],[-1.04,2.144],[1.263,2.08],[3.349,1.899],[4.92,.97],[5.285,-.518]]
 const putt=new T.CatmullRomCurve3(lane.map(([x,z])=>V(x,1.582,z)))
 // Sweep one striped fairway and take a single rounded rail back around
@@ -1225,9 +1270,20 @@ tor(course,white,5.283,1.591,-.517,.271,.036,true)
 cyl(course,white,5.484,2.732,-.77,.046,2.31)
 cyl(course,red,5.484,2.79,-.77,.048,.434)
 ball(course,honey,5.484,3.9,-.77,.193)
-const pennant=new T.Shape()
-pennant.moveTo(0,0);pennant.lineTo(1.164,-.377);pennant.lineTo(0,-.799);pennant.closePath()
-extr(course,red,pennant,5.49,3.79,-.77,.074)
+const flagCloth=new T.PlaneGeometry(1,1,20,2)
+const silk=mat(0xea2711,.55,.012,{side:T.DoubleSide})
+const pin=object(course,flagCloth,silk,5.502,3.79,-.77)
+pin.frustumCulled=false
+function breeze(s){
+ const a=flagCloth.attributes.position
+ for(let i=0;i<=20;i++){
+  const u=i/20,crest=7.3*u-s*3.42
+  for(let j=0;j<3;j++){
+   a.setXYZ(j*21+i,1.166*u,-.399+.397*(1-j)*(1-.98*u)+u*.034*Math.cos(crest),Math.sin(crest)*.149*u+.083*u*Math.sin(s*1.868))
+  }
+ }
+ a.needsUpdate=true;flagCloth.computeVertexNormals()
+}
 const puttBall=pivot(course),puttShadow=pivot(course)
 ball(puttBall,white,0,0,0,.433)
 pool(puttShadow,0,0,0,.81,.656)
@@ -1364,6 +1420,397 @@ for(let index of [0,92]){
  }
 }
 await yieldFrame()
+// Miniature harbor crew. Feet at y=0, faces toward +Z. Only the parts
+// that can move independently get a joint. Poses share the existing clock.
+const faces=[],skin=mat(0xf8af72),sunTan=mat(0xbc633e),rose=mat(0xe16d49),coffee=mat(0x462422)
+const tealCoat=mat(0x008885),denim=mat(0x143e77),cloth=mat(0xeed7ae)
+function limb(g,m,a,b,r){
+ strut(g,m,a,b,r)
+ ball(g,m,...a,2*r);ball(g,m,...b,2*r)
+}
+function sailor(parent,x,y,z,scale,yaw,job,shirt,overalls,tone=skin){
+ const captain=job==='captain',angler=job==='fishing',director=job==='film'
+ const g=painted(parent,x,y,z)
+ g.scale.setScalar(scale);g.rotation.y=yaw
+ const head=painted(g,0,.847,0)
+ faces.push({head,phase:faces.length*2.46,job})
+ for(const k of [-1,1]){
+  const u=k*.126
+  if(angler){
+   limb(g,denim,[u,.424,.015],[u,.414,.31],.107)
+   limb(g,denim,[u,.414,.31],[u,.183,.335],.096)
+  }else limb(g,overalls,[u,.154,.004],[u,.434,0],.109)
+  const boot=group(g,u,.105,angler?.351:.007);boot.rotation.y=k*.133
+  cyl(boot,navy,0,.043,0,.112,.155,0,.121,16)
+  box(boot,rubber,0,-.04,.049,.235,.109,.329,.054)
+  box(boot,navy,0,.008,.081,.23,.137,.289,.065)
+  cyl(boot,angler?yellow:overalls,0,.124,0,.122,.053,0,.122,16)
+ }
+ box(g,shirt,0,.602,.002,.47,.481,.39,.142)
+ box(g,overalls,0,.469,0,.486,.232,.406,.106)
+ if(captain||director){
+  for(let i=0;i<2;i++)ball(g,metal,.025,.549+i*.11,.207,.046)
+  if(captain)for(const k of [-1,1])box(g,honey,k*.154,.708,.191,.071,.169,.033,.013,0,0,-k*.224)
+ }else{
+  box(g,overalls,0,.577,.184,.303,.16,.059,.028)
+  for(let k of [-1,1]){
+   box(g,overalls,k*.119,.72,.192,.071,.205,.04,.02,0,0,-k*.232)
+   ball(g,yellow,k*.116,.645,.224,.042)
+  }
+ }
+ cyl(g,shirt===red?white:red,0,.834,0,.213,.078,0,.225,20)
+ ball(head,tone,0,.244,.021,.635,.59,.571)
+ ball(head,coffee,0,.265,-.093,.661,.578,.471)
+ for(let k of [-1,1]){
+  ball(head,tone,k*.299,.203,0,.111,.144,.119)
+  ball(head,coffee,k*.268,.303,.085,.091,.188,.112)
+  ball(head,black,k*.122,.241,.285,.057,.08,.041)
+  ball(head,white,k*.122-.006,.259,.305,.017)
+  ball(head,rose,k*.189,.157,.243,.079,.044,.037)
+ }
+ ball(head,tone,0,.166,.305,.087,.081,.075)
+ if(angler||captain){
+  if(angler)ball(head,coffee,0,.049,.127,.478,.219,.355)
+  for(let k of [-1,1])add(head,bead,coffee,k*.063,.119,.301,.165,.068,.074,0,0,-k*.262)
+ }else tube(head,coffee,[[-.049,.113,.276],[0,.094,.278],[.049,.113,.276]],.011,8)
+ if(angler){
+  ball(head,red,0,.476,-.009,.677,.411,.623)
+  cyl(head,redD,0,.417,-.006,.342,.109,0,.338,24)
+  tor(head,red,0,.425,-.005,.317,.064,true)
+  ball(head,tomato,0,.697,0,.141)
+ }else if(captain){
+  ball(head,navy,0,.395,.213,.609,.085,.469)
+  cyl(head,navy,0,.434,0,.345,.131,0,.344,24)
+  cyl(head,white,0,.543,0,.348,.131,0,.389,24)
+  ball(head,white,0,.594,0,.771,.13,.771)
+  cyl(head,metal,0,.496,.353,.076,.036,2)
+  cyl(head,deep,0,.496,.376,.04,.021,2)
+ }else{
+  const hat=director?navy:job==='golf'?white:yellow
+  ball(head,hat,0,.434,0,.718,.375,.693)
+  ball(head,hat,0,.399,.217,.656,.072,.482)
+  tor(head,hat,0,.399,0,.328,.039,true)
+  if(job==='cargo'){
+   for(const k of [-1,1])box(head,honey,k*.086,.564,0,.058,.136,.417,.027)
+  }else ball(head,red,0,.517,.319,.097,.094,.044)
+ }
+ function arm(k,elbow,hand,jointed=false){
+  const p=jointed?painted(g):g,a=[k*.226,.727,.005]
+  limb(p,shirt,a,elbow,.092)
+  limb(p,shirt,elbow,hand,.081)
+  const cuff=elbow.map((v,i)=>mix(v,hand[i],.707))
+  ball(p,captain?honey:shirt,...cuff,.173)
+  ball(p,tone,...hand,.181,.188,.17)
+  return p
+ }
+ return {g,head,arm}
+}
+// Keep one hand on the bow rail as the other greets the people on shore.
+const skipper=sailor(boat,.903,.531,0,.685,.73,'captain',denim,navy)
+skipper.arm(-1,[-.419,.517,.183],[-.493,.211,.429])
+const wave=painted(skipper.g,.22,.725,.005)
+limb(wave,denim,[0,0,0],[.193,-.009,.121],.095)
+limb(wave,denim,[.193,-.009,.121],[.271,.213,.169],.089)
+ball(wave,honey,.264,.186,.162,.189,.093,.19)
+ball(wave,skin,.277,.298,.166,.174,.21,.159)
+ball(wave,skin,.202,.286,.206,.075,.096,.091)
+const fittings=painted(boat)
+for(let side of [-1,1]){
+ // Port trim, porthole reflections, rub rail and cabin roof edging.
+ box(fittings,redD,.146,1.395,side*.497,1.003,.043,.066,.021)
+ for(let j=0;j<2;j++){
+  const x=-.034+.357*j
+  box(fittings,sky,x-.061,1.269,side*.488,.037,.119,.011,.004,0,0,-.255)
+ }
+ for(let j=0;j<3;j++)ball(fittings,sky,-.52+j*.397,.818,side*.626,.046,.04,.016)
+ strut(fittings,metal,[-1.09,.536,side*.515],[-1.09,.697,side*.515],.019)
+ strut(fittings,milk,[-1.09,.698,side*.515],[-.772,.698,side*.585],.022)
+}
+strut(fittings,milk,[-1.09,.698,-.515],[-1.09,.698,.515],.021)
+cyl(fittings,blue,1.221,.548,0,.067,.127)
+cyl(fittings,navy,1.221,.614,0,.089,.045)
+for(let j=0;j<3;j++)tor(fittings,cloth,1.22,.53+.026*j,0,.094,.015,true)
+const docks=[]
+function fishingPier(offset){
+ const p=group(root,offset-1.05,1.439,-1.314)
+ p.rotation.y=.465
+ for(let i=0;i<8;i++)box(p,i%3?maple:wood,0,-.059,-.107-i*.209,1.655,.112,.202,.018)
+ const frame=painted(p)
+ for(let k of [-1,1]){
+  box(frame,planks,k*.622,-.17,-.835,.158,.151,1.724,.028)
+  for(let z of [-.098,-1.449]){
+   cyl(frame,bark,k*.755,-.584,z,.091,1.607)
+   cyl(frame,maple,k*.755,.229,z,.094,.045)
+   for(let i=0;i<3;i++)tor(frame,cloth,k*.755,.091+i*.042,z,.094,.023,true)
+  }
+  tube(frame,cloth,[[k*.755,.146,-.092],[k*.755,.064,-.75],[k*.755,.146,-1.443]],.025,14)
+ }
+ // The tackle box doubles as a seat. The boots overhang the end plank.
+ box(frame,tealCoat,-.153,.185,-.212,.611,.351,.442,.051)
+ box(frame,cloth,-.153,.366,-.212,.659,.092,.47,.037)
+ box(frame,metal,-.153,.297,.017,.105,.117,.034,.015)
+ const a=sailor(p,-.153,.127,-.187,.888,0,'fishing',yellow,tealCoat)
+ a.arm(-1,[-.258,.54,.195],[.137,.611,.451])
+ a.arm(1,[.312,.478,.204],[.22,.59,.462])
+ const rod=painted(p,.04,.65,.224)
+ tube(rod,denim,[[-.069,-.051,-.216],[.066,.112,.281],[.125,.475,.813],[.209,.613,1.273],[.254,.552,1.55]],.022,18)
+ strut(rod,bark,[-.069,-.051,-.216],[.066,.112,.281],.035)
+ cyl(rod,metal,.094,.046,.228,.081,.118,1)
+ cyl(rod,deep,.161,.046,.228,.061,.024,1)
+ ball(rod,red,.254,.552,1.55,.068)
+ const line=painted(p),float=painted(p)
+ cyl(line,navy,0,-.5,0,.009,1,0,.009,7)
+ ball(float,white,0,.012,0,.168,.192,.168)
+ cyl(float,red,0,.09,0,.077,.084,0,.041,16)
+ cyl(float,red,0,.158,0,.018,.1)
+ const ring=painted(p);tor(ring,white,0,0,0,.182,.012,true)
+ // Enamel bucket with a handle and a fish peeking out.
+ const tin=group(frame,.446,.014,-.363)
+ cyl(tin,blue,0,.184,0,.171,.35,0,.224,24)
+ tor(tin,milk,0,.351,0,.215,.021,true);cyl(tin,deep,0,.362,0,.195,.012)
+ tube(tin,metal,[[-.207,.319,0],[-.146,.534,-.065],[0,.599,-.089],[.146,.534,-.065],[.207,.319,0]],.014,14)
+ for(let k of [-1,1])add(tin,bead,sky,k*.052,.43,.02,.084,.186,.079,0,0,-k*.68)
+ docks.push({rod,line,float,ring})
+}
+fishingPier(0);fishingPier(dockX(92))
+// The game pier has a loading bay, a porter's trolley and two window boxes.
+const porter=sailor(games,3.038,.01,.551,.983,-.431,'cargo',mint,denim,sunTan)
+pool(games,3.038,.01,.604,1.11,1.03)
+const parcel=painted(porter.g,0,.573,.483)
+box(parcel,wood,0,0,0,.582,.454,.431,.042)
+for(let k of [-1,1]){
+ box(parcel,red,k*.174,0,0,.056,.467,.442,.012)
+ porter.arm(k,[k*.353,.491,.157],[k*.301,.533,.372])
+}
+box(parcel,white,.018,.044,.217,.17,.122,.019,.009,0,0,-.106)
+for(let j=0;j<2;j++)box(parcel,navy,.014,.051-j*.033,.229,.101-.03*j,.012,.009,0,0,0,-.106)
+const trolley=painted(games,13.54,.007,1.377)
+trolley.rotation.y=.573
+for(const k of [-1,1]){
+ cyl(trolley,navy,k*.347,.193,0,.185,.114,1)
+ cyl(trolley,metal,k*.407,.193,0,.084,.036,1)
+ strut(trolley,red,[k*.242,.172,.017],[k*.242,1.625,-.424],.044)
+ strut(trolley,rubber,[k*.242,1.625,-.424],[k*.242,1.678,-.577],.061)
+}
+box(trolley,red,0,.223,.254,.619,.09,.639,.024,.269)
+for(let i=0;i<2;i++){
+ const p=group(trolley,0,.501+i*.471,.183-i*.126)
+ p.rotation.x=.269
+ box(p,i?yellow:tealCoat,0,0,0,.655,.465,.507,.046)
+ for(let k of [-1,1])box(p,milk,k*.155,0,0,.036,.482,.518,.009)
+}
+pool(games,13.54,.01,1.54,1.26,1.254)
+function flowers(parent,x,z,y=0){
+ const boxwood=painted(parent,x,y,z)
+ for(let i=0;i<3;i++)box(boxwood,i===1?wood:planks,0,.085+.138*i,0,1.045,.135,.762,.036)
+ for(const k of [-1,1]){
+  box(boxwood,navy,k*.408,.225,0,.072,.468,.775,.019)
+  for(let j=0;j<2;j++)ball(boxwood,metal,k*.408,.115+.246*j,.394,.05)
+ }
+ for(let i=0;i<7;i++){
+  let x=.273*Math.sin(i*3.71),z=.204*Math.cos(i*2.16)
+  const h=.607+.155*Math.sin(i*4.12)
+  ball(boxwood,i%2?pine:field,x,.496,z,.477,.377,.371)
+  const flower=group(boxwood,x,h+.073,z);flower.rotation.set(.558+i*.144,.13,.116*i)
+  for(let k=0;k<5;k++)ball(flower,i%3===2?tomato:white,.082*Math.cos(k*Q/5),0,.082*Math.sin(k*Q/5),.113,.096,.113)
+  ball(flower,honey,0,.051,0,.091)
+ }
+}
+flowers(games,-2.25,1.465)
+flowers(games,18.91,1.364)
+await yieldFrame()
+// A slate in the camera operator's hands marks the two takes.
+const appleBox=group(cinema,-3.78,0,1.568)
+box(appleBox,wood,0,.21,0,.857,.42,.877,.045)
+box(appleBox,maple,0,.424,0,.91,.057,.937,.023)
+box(appleBox,bark,0,.223,.441,.301,.087,.012,.006)
+const op=sailor(appleBox,0,.451,0,1.013,.244,'film',tealCoat,navy)
+pool(appleBox,0,.451,0,.853,.843)
+op.arm(-1,[-.309,.484,.203],[-.292,.465,.462])
+limb(op.g,tealCoat,[.226,.727,.005],[.346,.683,.178],.092)
+const forearm=painted(op.g,.346,.683,.178)
+cyl(forearm,tealCoat,0,.5,0,.082,1,0,.075,16)
+const wrist=V(),upArm=V(0,1,0)
+const slate=group(op.g,0,.56,.422)
+box(slate,navy,0,0,0,.608,.343,.074,.017)
+for(let k=0;k<3;k++)box(slate,milk,0,-.124+.061*k,.04,.456,.016,.008,0)
+const clap=painted(slate,-.288,.161,0)
+for(let i=0;i<2;i++){
+ const b=i?clap:group(slate,-.288,.066,0)
+ box(b,black,.288,.047,0,.598,.093,.08,.01)
+ for(let k=0;k<4;k++)box(b,white,.062+k*.146,.047,.043,.065,.091,.01,.003,0,0,i?.434:-.434)
+}
+cyl(slate,metal,-.28,.179,.053,.034,.034,2)
+ball(clap,skin,.527,.046,0,.186,.17,.188)
+// A spectator just outside the rail watches the last putt.
+const golfer=sailor(course,4.014,1.394,-.552,.917,.812,'golf',red,cloth,sunTan)
+pool(course,4.014,1.39,-.552,1.154,1)
+golfer.arm(-1,[-.283,.509,.16],[-.064,.551,.383])
+golfer.arm(1,[.299,.524,.191],[.067,.635,.376])
+strut(golfer.g,navy,[.121,.761,.376],[-.091,.478,.413],.033)
+strut(golfer.g,metal,[-.088,.486,.413],[-.384,.059,.479],.021)
+box(golfer.g,navy,-.378,.059,.503,.091,.094,.222,.026)
+const caddy=painted(course,3.463,1.394,-.457)
+cyl(caddy,deep,0,.375,0,.206,.726,0,.224,24)
+for(let y of [.151,.582,.739])tor(caddy,white,0,y,0,.208,.017,true)
+box(caddy,red,0,.329,.18,.283,.326,.172,.066)
+for(let i=0;i<3;i++){
+ const x=(i-1)*.142,z=i===1?.055:-.045,y=1.011+.116*i
+ strut(caddy,metal,[x*.47,.625,z],[x*1.27,y,z],.024)
+ box(caddy,navy,x*1.27+.041,y,z,.172,.096,.109,.039,.118,i*.453,-.16)
+}
+
+await yieldFrame()
+// Gull bodies and tapered, two-tone wings. A slow downstroke and glide
+// stay inside the open strip of sky to the side of the lantern room.
+const gulls=[]
+function gull(root,x,y,z,scale,yaw,phase,rest=false){
+ const g=painted(root,x,y,z)
+ g.scale.setScalar(scale);g.rotation.y=yaw
+ ball(g,white,0,0,0,.62,.332,.302)
+ ball(g,white,.218,.142,0,.275,.272,.267)
+ box(g,gold,.381,.119,0,.192,.084,.112,.039,0,0,-.134)
+ for(let k of [-1,1])ball(g,black,.271,.185,k*.115,.052)
+ add(g,bead,white,-.283,.067,0,.304,.087,.235,0,0,-.225)
+ const wings=[]
+ for(let k of [-1,1]){
+  if(rest){
+   add(g,bead,navy,-.195,.048,k*.113,.394,.097,.07,0,0,-.162)
+   ball(g,milk,-.082,.019,k*.122,.419,.169,.116)
+   cyl(g,gold,0,-.167,k*.088,.024,.138)
+   ball(g,gold,.031,-.224,k*.088,.122,.047,.06)
+  }else{
+   const wing=painted(g,-.025,.032,k*.07)
+   // The tips sweep back from the leading edge.
+   const shape=new T.Shape()
+   shape.moveTo(-.182,0);shape.quadraticCurveTo(-.147,.442,-.284,.827)
+   shape.quadraticCurveTo(.216,.448,.164,0);shape.closePath()
+   extr(wing,white,shape,0,0,0,.043,.015,k*H)
+   const tip=new T.Shape()
+   tip.moveTo(-.246,.643);tip.lineTo(-.364,.905);tip.quadraticCurveTo(-.156,.783,-.092,.619);tip.closePath()
+   extr(wing,navy,tip,0,.009,0,.054,.009,k*H)
+   wings.push(wing)
+  }
+ }
+ if(!rest)gulls.push({g,wings,x,y,z,yaw,phase})
+}
+function beaconDetails(g){
+ const kit=painted(g)
+ // Brass-rimmed portholes, a canopy over the door and a ship's bell.
+ for(let i=0;i<5;i++){
+  const a=group(kit);a.rotation.y=i*1.34+.42
+  tor(a,metal,0,2.57,.988,.169,.036)
+  ball(a,sky,-.052,2.619,.981,.057,.072,.024)
+ }
+ for(let k of [-1,1]){
+  box(kit,navy,k*.46,.651,1.087,.093,1.16,.087,.037,.107)
+  strut(kit,metal,[k*.383,1.238,.999],[k*.383,1.537,1.35],.038)
+ }
+ box(kit,royal,0,1.566,1.167,1.179,.114,.521,.047,.123)
+ box(kit,honey,0,1.532,1.417,1.137,.047,.038,.016)
+ const chime=group(kit)
+ chime.rotation.y=-.751
+ strut(chime,bark,[0,1.256,1.025],[0,1.256,1.416],.037)
+ cyl(chime,metal,0,1.091,1.328,.118,.243,0,.059,16)
+ ball(chime,navy,0,.958,1.328,.073)
+ tor(kit,metal,0,4.373,0,.818,.045,true)
+ for(let j=0;j<8;j++){
+  const b=group(kit);b.rotation.y=j*Q/8
+  strut(b,navy,[0,4.09,.659],[0,4.436,.98],.039)
+ }
+}
+for(const g of [lightIsland,farLight]){
+ beaconDetails(g)
+ gull(g,-2.994,4.377,.673,.886,-.514,1.39)
+ gull(g,-4.658,5.045,-.083,.711,-.412,2.92)
+}
+gull(games,24.128,1.566,1.651,.977,-.377,0,true)
+gull(cinema,6.265,2.366,.922,.994,2.63,0,true)
+// Place fenders, ladders and spare lines between the actual dock piles.
+function wharf(g,x,z,style){
+ const a=painted(g,x,0,z)
+ if(style==='ladder'){
+  for(let side of [-1,1]){
+   const u=side*.281
+   tube(a,metal,[[u,-1.23,.112],[u,-.134,.117],[u,.187,.094],[u,.254,-.072],[u,.178,-.206],[u,0,-.226]],.043,19)
+   for(let y of [-.317,-.892])strut(a,navy,[u,y,-.194],[u,y,.119],.047)
+  }
+  for(let j=0;j<5;j++)strut(a,metal,[-.291,-.157-j*.244,.127],[.291,-.157-j*.244,.127],.043)
+ }else if(style==='fender'){
+  for(let k of [-1,1]){
+   const u=k*.391
+   tor(a,rubber,u,-.438,.059,.221,.077)
+   tube(a,cloth,[[u,-.273,.157],[u,-.206,.037],[u,.007,-.032],[u,.037,-.234]],.031,12)
+   box(a,metal,u,.033,-.238,.12,.083,.149,.026)
+  }
+ }else{
+  const post=group(a,0,0,-.16)
+  cyl(post,deep,0,.299,0,.073,.614)
+  cyl(post,honey,0,.628,0,.109,.094)
+  tor(a,red,0,.336,.026,.296,.076)
+  for(let j=0;j<4;j++){
+   const b=group(a,0,.336,.026)
+   b.rotation.z=(j+.5)*H
+   cyl(b,white,.296,0,0,.078,.124)
+  }
+  for(let j=0;j<3;j++)tor(a,cloth,.623,.045+.059*j,-.316,.216,.036,true)
+  tube(a,cloth,[[.461,.177,-.453],[.357,.074,-.311],[.227,.045,-.179],[.085,.046,-.106]],.03,16)
+ }
+}
+for(const [g,z,x,kind] of [
+ [games,2.93,-8.381,'fender'],[games,2.93,1.828,'ladder'],[games,2.93,12.169,'fender'],[games,2.93,22.214,'ladder'],
+ [chart,2.631,-4.01,'fender'],[chart,2.631,1.968,'ladder'],[chart,2.631,5.984,'fender'],
+ [cinema,2.88,-5.743,'fender'],[cinema,2.88,-.959,'ladder'],[cinema,2.88,4.79,'ring'],
+ [yard,3.295,-6.514,'ring'],[yard,3.295,-2.742,'fender'],[yard,3.295,4.727,'ladder']
+])wharf(g,x,z,kind)
+// Low garden landings give the near stair a destination. Keep tall
+// objects outside the sightline down the middle of the opening span.
+function landing(x,side,i){
+ const site=group(root,x,0,river(x)+6.375)
+ pool(site,.386*side,0,0,6.353,4.846)
+ const a=painted(site)
+ const bank=group(a,.388*side,0,0);bank.scale.set(2.25,1,1.771)
+ cyl(bank,maple,0,.061,0,1,.122,0,.992,52)
+ cyl(bank,field,0,.124,0,.986,.081,0,.97,52)
+ for(let n=0;n<7;n++){
+  const t=n/6
+  box(a,n%3?milk:rocks[2],side*t*t*.894,.182,-1.149+t*2.076-.11*t*t,.924,.092,.311,.04,0,.688*t*side)
+ }
+ for(let n=0;n<16;n++){
+  const f=Q*n/16
+  const x=side*(.388+Math.cos(f)*2.082),z=1.586*Math.sin(f)
+  if(z<-.56&&Math.abs(x)<.825)continue
+  add(a,stone,rocks[(i+n)%4],x,.143,z,.547,.347+.061*Math.sin(f*7),.369,0,H-f*side,.08)
+ }
+ for(let [x,z,r] of [[-1.09,-.665,.334],[-.946,.4,.552],[-.31,.978,.413],[.399,1.334,.298],[1.29,-.914,.433],[1.811,-.315,.548],[2.061,.334,.332],[1.831,.811,.341]]){
+  const b=group(a,x*side,.161,z)
+  for(let j=0;j<5;j++){
+   const u=r*.563*Math.sin(j*2.39),v=r*.534*Math.cos(j*2.39)
+   add(b,bead,[sage,field,pine][j%3],u,r*.285,v,r*1.178,r*(.967+.225*Math.sin(j)),r*1.223)
+  }
+  for(let j=0;j<3;j++)ball(b,j===i%3?honey:milk,(j-1)*r*.44,r*(.862+.111*Math.sin(j)),r*.226*Math.sin(j*4.29),.097)
+ }
+ const lamp=group(a,.911*side,.169,-.62)
+ cyl(lamp,navy,0,.125,0,.149,.243,0,.116,16)
+ cyl(lamp,denim,0,.642,0,.073,1.022,0,.055,16)
+ for(let y of [.255,1.102])cyl(lamp,metal,0,y,0,.091,.068,0,.091,16)
+ cyl(lamp,navy,0,1.173,0,.155,.097,0,.203,16)
+ cyl(lamp,lit,0,1.392,0,.152,.364,0,.177,12)
+ for(let j=0;j<4;j++){
+  const f=j*H
+  cyl(lamp,navy,.154*Math.cos(f),1.39,.154*Math.sin(f),.019,.382,0,.018,8)
+ }
+ cyl(lamp,navy,0,1.631,0,.245,.161,0,.072,20)
+ ball(lamp,metal,0,1.737,0,.135)
+ const tuft=group(a,side*1.833,.158,-.318)
+ cyl(tuft,bark,0,.458,0,.095,.934,0,.076,12)
+ for(let j=0;j<3;j++){
+  const r=.523-j*.087,h=(.88+i*.017)
+  add(tuft,fir,greens[[4,0,1][j]],0,.418+j*.394,0,r,h,r)
+ }
+}
+crossings.forEach(({x},i)=>landing(x,i%2?-1:1,i))
+await yieldFrame()
 bake()
 await yieldFrame()
 
@@ -1429,8 +1876,8 @@ const stops=[
  [6.38, 7.79,6.53,8.078, 8.248,4.826,-4.59,.135,37.8,57],
  [8.15, 10.475,5.18,7.521, 8.762,4.759,-4.49,.117,37.45,56],
  [9.117, 12.03,4.372,6.097, 11.417,4.72,-5.146,.097,42.6,64],
- [10.16,14.362,4.877,6.584, 13.239,4.782,-5.316,.151,37.194,57],
- [11.53,15.706,5.216,6.588,14.122,4.778,-5.191,.147,38.344,57],
+ [10.16,14.362,5.412,6.584,13.239,4.63,-5.316,.151,38.96,57],
+ [11.53,15.706,5.656,6.588,14.122,4.65,-5.191,.147,39.48,57],
  [12.93,17.042,6.105,6.962,18.369,4.751,-4.64,.153,39,58],
  [14.35,19.089,5.509,7.671,18.939,4.821,-4.584,.141,37.04,56],
  [15.778,21.028,6.086,10.167, 22.029,3.75,1.167,.017,47,64],
@@ -1453,9 +1900,9 @@ const stops=[
  [42.71,64.73,6.786,10.596,62.018,6.33,-4.261,.171,40.77,79],
  [44.88,65.283,7.068,10.316,62.041,6.257,-4.192,.173,40.89,79],
  [46.27,68.66,8.973,11.278,70.303,4.515,-4.16,.004,43,71],
- [47.67,72.672,7.018,8.753,76.183,4.325,-4.868,-.148,38.7,74],
- [49.9,76.523,5.854,7.358,77.361,4.597,-5.413,-.162,37.483,71],
- [51.186,78.955,4.958,7.247,77.67,4.181,-4.897,-.148,37.4,72],
+ [47.67,72.672,7.018,8.753,76.183,4.856,-4.868,-.148,40.7,76],
+ [49.9,76.523,5.854,7.358,77.361,5.224,-5.413,-.162,40.781,73],
+ [51.186,78.955,4.958,7.247,77.67,4.882,-4.897,-.148,41.6,74],
  [52.65,79.651,4.367,2.969,79.831,1.914,-2.743,-.017,42.4,76],
  [54.278,80.123,4.226,1.967,81.989,2.303,-5.031,.134,36.036,63],
  [55.49,81.645,4.698,4.136,82.329,2.325,-4.95,.164,35.7,68],
@@ -1501,10 +1948,49 @@ function cameraPath(t){
  }
  return mid.map(x=>x/16)
 }
-const tugPath=[[0,-3.34],[2,-.242],[3.6,1.826],[5.98,6.8],[9,11.2],[13.96,18.036],[15.73,22.134],[20,30.452],[24.3,36.29],[28.2,40.986],[30.72,41.79],[35.5,50.314],[38,55.98],[39.65,57.327],[42,59.042],[45.5,66.38],[49,74.14],[53.2,79.26],[55.78,83.45],[58,86.4],[61,88.894],[64,90.73]]
+const tugPath=[[0,-3.5],[1.51,-2.886],[3.6,1.826],[5.98,6.8],[9,11.2],[13.96,18.036],[15.73,22.134],[20,30.452],[24.3,36.29],[28.2,40.986],[30.72,41.79],[35.5,50.314],[38,55.98],[39.65,57.327],[42,59.042],[45.5,66.38],[49,74.14],[53.2,79.26],[55.78,83.45],[58,86.4],[61,88.324],[64,88.637]]
 for(const key of tugPath)if(key[0]>14.35){key[0]+=10;key[1]+=extension}
 tugPath.splice(6,0,[17.3,23.612],[20.59,29.122],[23.96,18.036+extension])
 let previousPosition=-1,previousAspect=0
+function harborLife(s,bx,progress){
+ if(previousPosition<0||progress>51)breeze(s)
+ for(const {g,wings,x,y,z,yaw,phase} of gulls){
+  const t=s*.579+phase,beat=s*3.462+phase*2
+  const flap=.245+.354*Math.sin(beat)*step(-.9,.05,Math.sin(.71*s+phase))
+  const f=t+yaw
+  g.position.set(x+.876*Math.sin(f),y+.19*Math.sin(t*2)-.047*Math.sin(beat),z+1.339*Math.cos(f))
+  g.rotation.set(.177,Math.atan2(1.339*Math.sin(f),.876*Math.cos(f)),.081*Math.cos(beat*.59),'YXZ')
+  wings[0].rotation.x=flap;wings[1].rotation.x=-flap
+ }
+ parcel.position.y=.573+.019*Math.sin(s*2.34)
+ // Let the top bar close smartly. Its grip is also the wrist target.
+ const opening=step(.175,.828,.5+.5*Math.sin(s*2.29))
+ clap.rotation.z=.431*opening
+ wrist.set(.527,.046,0).applyQuaternion(clap.quaternion)
+ wrist.add(clap.position).add(slate.position).sub(forearm.position)
+ forearm.scale.y=wrist.length()
+ forearm.quaternion.setFromUnitVectors(upArm,wrist.normalize())
+ const nearShore=1-step(2.2,5.6,Math.min(Math.abs(bx+1.05),Math.abs(bx-dockX(90.95))))
+ const greeting=nearShore*step(.04,.37,.5+.5*Math.cos(1.15*s))
+ wave.rotation.z=-1.19+(1.05+.267*Math.sin(6.3*s))*greeting
+ for(const {head,phase,job} of faces){
+  head.rotation.y=.169*Math.sin(s*1.284+phase)+(job==='captain'?.26-.68*nearShore:job==='fishing'?.35:0)
+  if(job==='golf')head.rotation.y=-.496+.462*step(61.3,64.3,progress)+.081*Math.cos(2*s)
+  head.rotation.x=(job==='fishing'?.191:job==='golf'?.244:.029)+.054*Math.sin(1.941*s+phase)
+ }
+ for(const {rod,line,float,ring} of docks){
+  const nibble=Math.pow(.5+.5*Math.cos(1.715*s),9)
+  const a=.026*Math.sin(1.134*s)+.064*nibble
+  rod.rotation.x=a
+  // Keep the thread fastened to the tip as the float tugs on the line.
+  const z=.224+.552*Math.sin(a)+1.55*Math.cos(a)
+  line.position.set(.294,.65+.552*Math.cos(a)-1.55*Math.sin(a),z)
+  float.position.set(.294,waterY-1.439+.024*Math.sin(3.862*s)-.094*nibble,z)
+  line.scale.y=line.position.y-float.position.y-.154
+  ring.position.set(.294,waterY-1.414,z)
+  ring.scale.setScalar(.685+.544*nibble+.118*Math.sin(s*3.862))
+ }
+}
 function act(progress,s){
  const t=progress-clamp(progress-14.35,0,10)
  for(const c of clouds){
@@ -1514,9 +2000,13 @@ function act(progress,s){
   c.mesh.rotation.z=.036*Math.sin(f*2.28)
  }
  const bx=spline(tugPath,progress)[1]
+ harborLife(s,bx,progress)
  // Drive the hinges from distance, so reversing and timeline scrubbing
  // give exactly the same clearance as travelling downstream.
- for(const {x,leaf} of crossings)leaf.rotation.z=-1.416*step(4.35,1.98,Math.abs(x-bx))
+ for(const {x,leaf} of crossings){
+  const closing=x>dockX(85)&&bx>x?3.036:4.35
+  leaf.rotation.z=-1.416*step(closing,1.98,Math.abs(x-bx))
+ }
  let dy=Math.atan(slope(bx))
  boat.position.set(bx,waterY+.058+.034*Math.cos(2.971*s),river(bx))
  boat.rotation.set(.043*Math.sin(s*2),-dy,.031*Math.cos(s*2.506),'YXZ')
@@ -1573,13 +2063,13 @@ function act(progress,s){
  const alert=step(41.666,42.184,t)
  checkpoint.scale.setScalar(.001+.999*alert);checkpoint.position.y=2.972+.206*alert;checkpoint.visible=alert>.002
  transfer.position.set(mix(-1.71,1.639,step(34.809,38.376,t)),1.036,0)
- album.position.y=-7.945*step(50.96,53.13,t)
+ album.position.y=-9.171*step(50.96,53.13,t)
  album.visible=t<53.13
  const bloom=step(52.559,53.651,t)
  flowerBox.visible=bloom>.005
  flowerBox.scale.y=Math.max(.001,bloom)
- const jolt=clamp((t-50.19)/4.31),along=1-Math.pow(1-jolt,1.266)
- const pt=putt.getPointAt(along),fall=step(54.483,54.835,t)
+ const jolt=clamp((t-50.19)/3.965),along=1-Math.pow(1-jolt,1.266)
+ const pt=putt.getPointAt(along),fall=step(54.17,54.527,t)
  puttBall.position.copy(pt);puttBall.position.y+=.194-.452*fall
  puttShadow.position.copy(pt);puttShadow.position.y=1.569
  puttShadow.visible=fall<.5;puttBall.visible=fall<.58
