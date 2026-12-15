@@ -35,14 +35,14 @@ nav a[aria-current]::after,nav a:hover::after{transform:scaleX(1)}
 section{max-width:37vw;padding:5vh 0;margin-left:var(--edge)}
 .js #voyage{padding:0;position:relative;pointer-events:none;height:calc(100svh + var(--distance))}
 .js section{position:fixed;z-index:1;width:33.9vw;max-width:none;margin:0;padding:0;top:50%;left:var(--edge);transform:translateY(-50%);visibility:hidden;pointer-events:none}
-.js section[aria-hidden="false"]{visibility:visible}
+.js section[aria-hidden="false"]{visibility:visible;will-change:opacity}
 .js section.right{left:auto;right:2.38vw}
 .js section[aria-hidden="false"] :is(a,button){pointer-events:auto}
 body{--sky:color-mix(in srgb,#1539b1 calc(var(--tone)*100%),#ffeed5);--accent:color-mix(in srgb,#ffda5d calc(var(--tone)*100%),var(--blue))}
-#wash{background:linear-gradient(90deg,var(--sky) 0%,var(--sky) 23%,color-mix(in srgb,var(--sky) 95%,transparent) 31%,transparent 42%);opacity:var(--visible,1)}
-@media(min-aspect-ratio:97/100){body[data-shot="playtest"] #wash{background:linear-gradient(90deg,var(--sky) 0% 29%,color-mix(in srgb,var(--sky) 94%,transparent) 35%,transparent 48%)}}
-body[data-shot="home"] #wash,body[data-shot="contact"] #wash{background:linear-gradient(90deg,#ffeed6 0%,#ffeed6fb 30%,#ffeed6d4 39%,#ffeed600 55%)}
-@media(min-aspect-ratio:97/100){body[data-side="right"] #wash{transform:scaleX(-1);background:linear-gradient(90deg,var(--sky) 0% 30%,color-mix(in srgb,var(--sky) 93%,transparent) 36%,transparent 43%)}}
+#wash{background:linear-gradient(90deg in srgb,var(--sky) 0%,var(--sky) 23%,color-mix(in srgb,var(--sky) 95%,transparent) 31%,transparent 42%);will-change:opacity}
+@media(min-aspect-ratio:97/100){body[data-shot="playtest"] #wash{background:linear-gradient(90deg in srgb,var(--sky) 0% 29%,color-mix(in srgb,var(--sky) 94%,transparent) 35%,transparent 48%)}}
+body[data-shot="home"] #wash,body[data-shot="contact"] #wash{background:linear-gradient(90deg in srgb,#ffeed6 0%,#ffeed6fb 30%,#ffeed6d4 39%,#ffeed600 55%)}
+@media(min-aspect-ratio:97/100){body[data-side="right"] #wash{transform:scaleX(-1);background:linear-gradient(90deg in srgb,var(--sky) 0% 30%,color-mix(in srgb,var(--sky) 93%,transparent) 36%,transparent 43%)}}
 .kicker{text-transform:uppercase;font-size:clamp(11px,1.024vw,20px);font-weight:845;letter-spacing:.129em;color:var(--red);line-height:1.35}
 i{font-style:normal}i::before{content:'/';padding:0 .35em;opacity:.83}
 p,h1,h2,h3{margin:0}
@@ -57,9 +57,9 @@ h1{font-size:min(8.2vw,14.49svh);line-height:.975;letter-spacing:-.059em;margin:
 .links>*{gap:.44em;white-space:nowrap;min-height:43px}
 .links a:not(.primary),.links button:not(:first-child){text-decoration:underline}
 .links button:first-child{color:var(--accent)}
-.links button:first-child::before{content:"";display:block;margin-right:.22em;border-radius:50%;background:var(--accent);width:1.75em;height:1.75em;mask:radial-gradient(circle,#000 70%,transparent 71%)}
+.links button:first-child::before{content:"";display:block;margin-right:.22em;border-radius:50%;background:var(--accent);width:1.75em;height:1.75em}
 .links button:first-child{position:relative}
-.links button:first-child::after{content:"";position:absolute;left:.686em;width:.61em;height:.716em;clip-path:polygon(0 0,100% 50%,0 100%);background:var(--sky)}
+.links button:first-child::after{content:"";position:absolute;left:.686em;width:0;height:0;border:.36em solid transparent;border-right:0;border-left:.61em solid var(--sky)}
 #home .links{margin-top:min(3.1vw,6svh);font-size:clamp(13px,min(1.21vw,2.4svh),24px)}
 .primary{background:#1843d3;box-shadow:0 .2vw #0b2667;padding:.91em 1.44em}
 #rush h2,#taskkeel h2,#export h2{font-size:min(4.7vw,9.75svh)}
@@ -151,7 +151,7 @@ article b{font-weight:810}
  footer{gap:3vw;font-size:clamp(11px,3.12vw,18px)}
  #tour{width:clamp(31px,8vw,43px)}
  #track{min-width:0}
- #wash,body[data-shot="home"] #wash,body[data-shot="contact"] #wash{transform:none;background:linear-gradient(0deg,var(--sky) 0%,var(--sky) 24%,color-mix(in srgb,var(--sky) 97%,transparent) 31%,transparent 41%)}
+ #wash,body[data-shot="home"] #wash,body[data-shot="contact"] #wash{transform:none;background:linear-gradient(0deg in srgb,var(--sky) 0%,var(--sky) 24%,color-mix(in srgb,var(--sky) 97%,transparent) 31%,transparent 41%)}
  #still img{object-position:50% 33%}
  .js #voyage section{width:88vw;max-width:none;left:var(--edge);right:auto;top:auto;bottom:calc(var(--foot) + 1.85svh);transform:none}
  section{max-width:88vw}
@@ -174,7 +174,7 @@ article b{font-weight:810}
   #home .links a:nth-child(3){display:flex}
  }
  @media(min-aspect-ratio:59/100){
-  #wash,body[data-shot="home"] #wash,body[data-shot="contact"] #wash{background:linear-gradient(0deg,var(--sky) 0%,var(--sky) 27%,color-mix(in srgb,var(--sky) 95%,transparent) 35%,transparent 45%)}
+  #wash,body[data-shot="home"] #wash,body[data-shot="contact"] #wash{background:linear-gradient(0deg in srgb,var(--sky) 0%,var(--sky) 27%,color-mix(in srgb,var(--sky) 95%,transparent) 35%,transparent 45%)}
  }
 }
 @media(max-height:560px) and (min-aspect-ratio:1/1){
@@ -201,10 +201,10 @@ body[data-shot="decoder"] #rail,body[data-shot="inspect"] #rail{color:#ffedc47d}
  #voyage #home .links{gap:2.88vw;font-size:min(3.16vw,1.98svh);letter-spacing:-.034em}
  #home .links a{gap:.28em}
  #home .links .primary{padding-inline:1.04em}
- body[data-shot="home"] #wash{background:linear-gradient(0deg,var(--sky) 0%,var(--sky) 31%,color-mix(in srgb,var(--sky) 92%,transparent) 38%,transparent 46%)}
+ body[data-shot="home"] #wash{background:linear-gradient(0deg in srgb,var(--sky) 0%,var(--sky) 31%,color-mix(in srgb,var(--sky) 92%,transparent) 38%,transparent 46%)}
 }
 @media(max-aspect-ratio:97/100) and (min-aspect-ratio:55/100){
- body[data-shot="home"] #wash{background:linear-gradient(0deg,var(--sky) 0%,var(--sky) 33%,color-mix(in srgb,var(--sky) 91%,transparent) 40%,transparent 49%)}
+ body[data-shot="home"] #wash{background:linear-gradient(0deg in srgb,var(--sky) 0%,var(--sky) 33%,color-mix(in srgb,var(--sky) 91%,transparent) 40%,transparent 49%)}
 }
 
 
