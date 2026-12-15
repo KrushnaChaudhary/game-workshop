@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffedd3">
+<title>Krushna Chaudhary | Game developer &amp; AI tools engineer</title>
+<meta name="description" content="I prototype games in Unity and HTML5 and build AI tools for game teams. Explore Aqua Jam, Color Block Rush, Gift Stack, Level Decoder and Ad Studio.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Krushna Chaudhary | Games and AI tools">
+<meta property="og:description" content="A tour of my games, my tools and the three agents that worked on one Unity build.">
+<meta property="og:image" content="https://krushnachaudhary.github.io/game-workshop/harbor/assets/share.jpg">
+<link rel="icon" href="assets/boat.svg" type="image/svg+xml">
+<link rel="preload" href="assets/titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../art/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="harbor.css">
+<script defer src="work.js"></script>
+<script defer src="harbor.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.8 4.8a1.4 1.4 0 0 1 2.1-1.2L21 10.8a1.4 1.4 0 0 1 0 2.4L7.9 20.4a1.4 1.4 0 0 1-2.1-1.2Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14m9-14v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</svg>
+<div class="stage" aria-hidden="true"><picture id="still"><source media="(max-aspect-ratio:97/100)" srcset="assets/p0.webp"><img fetchpriority="high" alt="" src="assets/d0.webp"></picture><canvas id="film"></canvas><div id="wash"></div></div>
+<header id="mast">
+ <a class="brand" href="#home" aria-label="Krushna Chaudhary, back to the lighthouse"><img src="assets/boat.svg" width="40" height="36" alt="">Krushna Chaudhary</a>
+ <nav id="nav" aria-label="Portfolio"><a href="#games">Games</a><a href="#decoder">Level Decoder</a><a href="#studio">Ad Studio</a><a href="#agents">AI agents</a><a href="#story">My story</a><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé <svg class="north"><use href="#arrow"/></svg></a></nav>
+ <a class="touch" href="#contact">Get in touch</a>
+ <button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+<main id="voyage">
+ <section id="home" data-time="0" data-end="3.08" data-label="Home">
+  <p class="kicker">Game developer &amp; AI tools engineer</p>
+  <h1>Krushna <strong>Chaudhary</strong></h1>
+  <p>I prototype games at Kwalee in two to three days. I build in Unity and HTML5. I use AI agents to automate the work I keep repeating so I can spend more time on game feel.</p>
+  <div class="links"><a class="primary" href="#games">See my games <svg class="down"><use href="#arrow"/></svg></a><a href="#decoder">Level Decoder <svg class="down"><use href="#arrow"/></svg></a><a href="#studio">Ad Studio <svg class="down"><use href="#arrow"/></svg></a></div>
+ </section>
+ <section id="games" data-time="6.94" data-start="5.17" data-end="8.9" data-label="Aqua Jam" data-project="aqua-jam">
+  <p class="kicker">Shipped <i></i> 35 levels <i></i> 4 themes</p>
+  <h2>Aqua Jam</h2>
+  <p>Boats can’t overtake. Send the wrong boat first and the whole river can jam.</p>
+  <div class="links"><button data-open="aqua-jam">Watch gameplay</button><button data-list="Game">All games</button></div>
+ </section>
+ <section id="rush" data-time="10.71" data-start="9.19" data-end="12.08" data-label="Color Block Rush" data-project="color-block-rush">
+  <p class="kicker">HTML5 <i></i> Three.js</p>
+  <h2>Color Block <strong>Rush</strong></h2>
+  <p>I built a level editor so I could move one block and test the puzzle on the spot.</p>
+  <div class="links"><button data-open="color-block-rush">Watch the puzzle</button><button data-list="Game">All games</button></div>
+ </section>
+ <section id="gift" data-time="13.62" data-start="12.32" data-end="15.11" data-label="Gift Stack" data-project="lift-off">
+  <p class="kicker">Prototype <i></i> Game feel</p>
+  <h2>Gift Stack</h2>
+  <p>Ten parcels take off in a balloon. I timed each jump so you can follow the chain.</p>
+  <div class="links"><button data-open="lift-off">Watch the chain</button><button data-list="Game">All games</button></div>
+ </section>
+ <section id="decoder" data-time="19.16" data-start="16.85" data-end="20.79" data-label="Level Decoder" data-project="level-decoder">
+  <p class="kicker">AI tools <i></i> Level design</p>
+  <h2>Level <strong>Decoder</strong></h2>
+  <p>I mapped 400 levels in under a minute. When difficulty spikes, I can jump straight to that puzzle.</p>
+  <div class="links"><button data-open="level-decoder">Watch Level Decoder</button><button data-list="Tool">All tools</button></div>
+ </section>
+ <section id="inspect" data-time="22.19" data-start="20.82" data-end="23.52" data-label="Level 18" data-project="level-decoder">
+  <p class="kicker">Level Decoder <i></i> Inspect</p>
+  <h2>Level 18</h2>
+  <p>I can see when a mechanic appears and compare the same puzzle across builds.</p>
+  <div class="links"><button data-open="level-decoder">See the analysis</button><button data-list="Tool">All tools</button></div>
+ </section>
+ <section id="studio" class="right" data-time="29.63" data-start="26.96" data-end="32.99" data-label="Ad Studio" data-project="ad-studio">
+  <p class="kicker">AI tools <i></i> Playable ads</p>
+  <h2>Ad Studio</h2>
+  <p>I turn an approved gameplay video into a playable ad in under ten minutes. Watch the orange 6 as the player takes over.</p>
+  <div class="links"><button data-open="ad-studio">Watch Ad Studio</button><button data-list="Tool">All tools</button></div>
+ </section>
+ <section id="export" class="right" data-time="34.49" data-start="33.13" data-end="35.72" data-label="Ad networks" data-project="ad-studio">
+  <p class="kicker">Ad Studio <i></i> Export</p><h2>11 networks</h2>
+  <p>I check the playable against each ad network’s rules before export.</p>
+  <div class="links"><button data-open="ad-studio">See the handover</button><button data-list="Tool">All tools</button></div>
+ </section>
+ <section id="agents" data-time="39.77" data-start="37.72" data-end="41.67" data-label="AI agents" data-project="pressureglass-taskkeel">
+  <p class="kicker">Working with AI agents</p><h2>Three agents. <strong>One Unity build.</strong></h2>
+  <p>I built Taskkeel to coordinate the gameplay, art and UI agents on Pressureglass.</p>
+  <div class="links"><button data-open="pressureglass-taskkeel">Inside Pressureglass</button><button data-list="Tool">All tools</button></div>
+ </section>
+ <section id="taskkeel" data-time="43.79" data-start="41.72" data-end="45.68" data-label="Taskkeel" data-project="pressureglass-taskkeel">
+  <p class="kicker">Taskkeel <i></i> Pressureglass</p><h2>Catching a <strong>stale review.</strong></h2>
+  <p>An agent changed the checkpoint UI. Taskkeel flagged the old screenshot so I could check the new build.</p>
+  <div class="links"><button data-open="pressureglass-taskkeel">See the handoff</button><button data-list="Tool">All tools</button></div>
+ </section>
+ <section id="story" class="right" data-time="49.76" data-start="47.12" data-end="51.82" data-label="My story" data-project="mini-golf">
+  <p class="kicker">My story <i></i> Bengaluru</p><h2>It started with <strong>mini golf.</strong></h2>
+  <p>At Totality I built five courses, the ball physics and online lobbies. After 58,000 unique plays, I still love tuning the bounce.</p>
+  <div class="links"><button data-open="mini-golf">Explore Mini Golf</button><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></div>
+ </section>
+ <section id="playtest" data-time="54.3" data-start="53.1" data-end="56.12" data-label="How I work">
+  <p class="kicker">How I work</p><h2>One more <strong>playtest.</strong></h2>
+  <p>When I catch myself repeating a task, I build a tool. Then I can play, tweak one detail and try again.</p>
+  <div class="links"><button data-list="Tool">Explore my tools</button><a href="#contact">Get in touch ↓</a></div>
+ </section>
+ <section id="contact" data-time="62" data-start="58.07" data-label="Contact">
+  <p class="kicker">Get in touch</p><h2>Let’s talk <strong>games.</strong></h2>
+  <p><a href="mailto:krushnachaudhary.kc@gmail.com">krushnachaudhary.kc@gmail.com ↗</a></p>
+  <div class="links"><a href="https://www.linkedin.com/in/krushna-chaudhary/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/KrushnaChaudhary" target="_blank" rel="noopener">GitHub ↗</a><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></div>
+ </section>
+</main>
+<footer>
+ <button id="tour" title="Play camera tour" aria-label="Play camera tour"><svg><use href="#play"/></svg></button>
+ <button id="advance"><span>Scroll to explore</span> <svg class="down"><use href="#arrow"/></svg></button>
+ <div id="track"><input id="rail" type="range" aria-label="Move through the harbor" min="0" max="64" step=".01" value="0"></div>
+ <button id="archive">All work <svg viewBox="0 0 24 24"><path d="M4 4h5v5H4zm11 0h5v5h-5zM4 15h5v5H4zm11 0h5v5h-5z"/></svg></button>
+</footer>
+<dialog id="drawer" aria-labelledby="work-title"><div class="panel"><div class="bar"><button id="back">Back to all work</button><button id="dismiss" aria-label="Close project viewer"><svg><use href="#close"/></svg></button></div><div id="contents"></div></div></dialog>
+</body></html>
