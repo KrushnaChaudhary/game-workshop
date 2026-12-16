@@ -390,7 +390,7 @@
   const a=el('a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener';return a
  }
  function clearMedia(){
-  for(const v of contents.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}
+  for(const v of contents.querySelectorAll('video')){v.onseeking=v.ontimeupdate=v.onloadedmetadata=v.onerror=null;v.pause();v.removeAttribute('src');v.load()}
  }
  function showViewer(){
   closeMenu()
@@ -402,90 +402,18 @@
   panel.scrollTop=0
   $('#dismiss').focus({preventScroll:true})
  }
- function detail(id,fromList=false){
+ function detail(id,fromList=false,related=false){
   const item=projects.find(v=>v.id===id)
   if(!item)return
-  if(fromList)indexScroll=panel.scrollTop
+  if(fromList&&!related)indexScroll=panel.scrollTop
   returnToIndex=fromList
   showViewer()
   back.disabled=false
   back.textContent=fromList?'← Back to results':'← All work'
-  const wrap=el('div',null,'project')
-  const article=el('article'),figure=el('figure'),title=el('h2',item.title)
-  title.id='work-title'
-  article.append(el('p',[item.status,item.year,item.platform].filter(Boolean).join('   /   '),'kicker'),title,el('p',item.desc))
-  const links=el('div',null,'detail-links')
-  if(item.url)links.append(link('Full project',item.url))
-  for(const [label,url] of item.links)if(/^https?:\/\//.test(url))links.append(link(label,url))
-  if(links.children.length)article.append(links)
-  if(item.id==='level-decoder')article.append($('#level-sets').content.cloneNode(true))
-  if(item.steps?.length){
-   article.append(el('h3',item.type==='Game'?'How it plays':'How it works'))
-   if(item.id==='pressureglass-taskkeel')article.lastElementChild.textContent='How I worked with agents'
-   for(const [label,body] of item.steps){
-    const line=el('p');line.append(el('b',label+' '),document.createTextNode(body))
-    article.append(line)
-   }
-  }
-  if(item.facts?.length){
-   const ul=el('ul');for(const fact of item.facts)ul.append(el('li',fact))
-   article.append(el('h3','Details'),ul)
-  }
-  if(item.tech?.length)article.append(el('h3','Built with'),el('p',item.tech.join(' · ')))
-  const sources=[]
-  if(item.id==='ad-studio')sources.push(['Handover','assets/handover.mp4'])
-  if(item.id==='sweet60'){
-   for(const [i,f] of item.stills.entries())sources.push([['Live test','Finding','Fix loop','Replay'][i],'assets/'+f])
-  }else if(item.id==='level-decoder'){
-   sources.push(['Difficulty','assets/curve.mp4'],['Compare sets','assets/comparison.mp4'],['Walkthrough','assets/analysis.mp4'])
-  }else{
-   if(item.demo)sources.push(['Demo','../art/'+item.demo])
-   if(item.video)sources.push([item.type==='Game'?'Gameplay':'Recording','../art/'+item.video])
-   for(const [i,f] of item.stills.entries())sources.push([item.id==='pressureglass-taskkeel'?['The game','Agent roles','Taskkeel check'][i]:'Image '+(i+1),'../art/'+f])
-  }
-  const screen=el('div',null,'media'),gallery=el('div',null,'gallery')
-  function select(i){
-   const [label,url]=sources[i]
-   clearMedia();screen.replaceChildren()
-   if(url.endsWith('.mp4')){
-    const movie=el('video');movie.controls=true;movie.muted=true;movie.loop=true;movie.playsInline=true
-    movie.setAttribute('aria-label',item.title+' '+label)
-    movie.poster=item.id==='level-decoder'?(i===1?'assets/comparison.webp':'assets/curve.webp'):'../art/'+item.stills[0]
-    movie.src=url
-    movie.onerror=()=>{if(!movie.hasAttribute('src'))return
-     if(item.id==='level-decoder'){movie.controls=false;movie.removeAttribute('src');movie.load()}
-     else select(sources.length-1)}
-    screen.append(movie);if(!rm.matches)movie.play().catch(()=>{})
-   }else{
-    const img=el('img');img.alt=item.title+', '+label;img.src=url
-    if(item.id==='sweet60'){
-     const notes=[
-      'The meter shows 44 FPS at this moment. The target is 60.',
-      'The full run averaged 48 FPS. Drawing the marbles together is one fix to try.',
-      'I can give Cursor the report and limit how many changes it tries.',
-      'With the same taps, this sample averages 59 FPS and the pauses disappear.'
-     ]
-     figure.querySelector('figcaption').textContent=notes[i]
-     const enlarge=link('',url)
-     enlarge.setAttribute('aria-label','Open full size '+label+' screenshot')
-     enlarge.replaceChildren(img)
-     screen.append(enlarge)
-    }else screen.append(img)
-   }
-   ;[...gallery.children].forEach((btn,j)=>btn.setAttribute('aria-pressed',String(j===i)))
-  }
-  figure.append(screen)
-  if(item.id==='sweet60'){
-   const caption=el('figcaption',null,'sample')
-   caption.setAttribute('aria-live','polite')
-   figure.append(caption,el('small','Illustrative data  /  Select the image to enlarge it','hint'))
-  }
-  if(sources.length>1){
-   sources.forEach(([name],i)=>gallery.append(button(name,()=>select(i))))
-   figure.append(gallery)
-  }
-  wrap.append(figure,article);contents.append(wrap)
-  select(id==='pressureglass-taskkeel'&&chapters[active].id==='taskkeel'?2:id==='level-decoder'&&chapters[active].id==='inspect'?1:0)
+  const wrap=el('div')
+  contents.append(wrap)
+  showStory(item,{origin:related||fromList?'':chapters[active]?.id,wrap,el,button,link,clearMedia,reduced,
+   openRelated:nextId=>detail(nextId,fromList,true)})
  }
  function library(category='All',returning=false){
   showViewer();filter=category
@@ -499,13 +427,13 @@
   function display(){
    results.replaceChildren()
    const items=projects.filter(v=>(filter==='All'||v.type===filter)
-    &&[v.title,v.type,v.desc,v.platform,...v.tech].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
+    &&[v.title,v.type,v.desc,v.platform,...v.tech,...stories[v.id].slice(0,4)].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
    ;[...filters.children].forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.type)))
    if(!items.length)results.append(el('p','No matches. Try another title or category.'))
    for(const item of items){
     const btn=button('',()=>detail(item.id,true)),image=el('img')
     image.loading='lazy';image.alt='';image.src=item.id==='level-decoder'?'assets/curve.webp':(item.id==='sweet60'?'assets/':'../art/')+item.stills[0]
-    btn.append(image,el('b',item.title),el('small',[item.type,item.status,item.year].filter(Boolean).join('  /  ')))
+    btn.append(image,el('b',item.title),el('small',[stories[item.id][0],item.status].filter(Boolean).join('  /  ')))
     results.append(btn)
    }
   }
