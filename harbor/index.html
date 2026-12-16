@@ -13,13 +13,13 @@
 <link rel="icon" href="assets/boat.svg" type="image/svg+xml">
 <link rel="preload" href="assets/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../art/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="harbor.css?v=11">
+<link rel="stylesheet" href="harbor.css?v=14">
 <link rel="preload" as="script" media="(prefers-reduced-motion:no-preference)" href="assets/three.js">
-<link rel="preload" as="script" media="(prefers-reduced-motion:no-preference)" href="scene.js?v=13">
+<link rel="preload" as="script" media="(prefers-reduced-motion:no-preference)" href="scene.js?v=14">
 <link rel="preload" as="image" media="(prefers-reduced-motion:no-preference)" href="assets/daylight.webp" crossorigin>
 <link rel="preload" as="image" media="(prefers-reduced-motion:no-preference)" href="assets/jelly.webp" fetchpriority="low" crossorigin>
-<script defer src="work.js"></script>
-<script defer src="harbor.js?v=13"></script>
+<script defer src="work.js?v=14"></script>
+<script defer src="harbor.js?v=14"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -28,10 +28,10 @@
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14m9-14v14"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 </svg>
-<div class="stage" aria-hidden="true"><picture id="still"><source media="(max-aspect-ratio:97/100)" srcset="assets/p0.webp?v=13"><img fetchpriority="high" alt="" src="assets/d0.webp?v=13"></picture><canvas id="film"></canvas><div id="wash"></div></div>
+<div class="stage" aria-hidden="true"><picture id="still"><source media="(max-aspect-ratio:97/100)" srcset="assets/p0.webp?v=14"><img fetchpriority="high" alt="" src="assets/d0.webp?v=14"></picture><canvas id="film"></canvas><div id="wash"></div></div>
 <header id="mast">
  <a class="brand" href="#home" aria-label="Krushna Chaudhary, back to the lighthouse">Krushna <span>Chaudhary</span></a>
- <nav id="nav" aria-label="Portfolio"><a href="#games">Games</a><a href="#decoder">Level Decoder</a><a href="#studio">Ad Studio</a><a href="#agents">AI agents</a><a href="#story">My story</a><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé <svg class="north"><use href="#arrow"/></svg></a></nav>
+ <nav id="nav" aria-label="Portfolio"><a href="#games">Games</a><a href="#decoder">Level Decoder</a><a href="#studio">Ad Studio</a><a href="#sweet60">Sweet60</a><a href="#agents">AI agents</a><a href="#story">My story</a><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé <svg class="north"><use href="#arrow"/></svg></a></nav>
  <a class="touch" href="#contact">Get in touch</a>
  <button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </header>
@@ -101,27 +101,33 @@
   <p>I check the playable against each ad network’s rules before export.</p>
   <div class="links"><button data-open="ad-studio">See the handover</button><button data-list="Tool">All tools</button></div>
  </section>
- <section id="agents" data-time="49.77" data-start="47.72" data-end="51.67" data-label="AI agents" data-project="pressureglass-taskkeel">
+ <section id="sweet60" data-time="48.88" data-start="46.72" data-end="50.95" data-label="Sweet60" data-project="sweet60">
+  <p class="kicker">Android <i></i> Game performance</p>
+  <h2>Sweet60</h2>
+  <p>I built Sweet60 to catch stutters on real phones. It shows a coding agent what slowed the game down, then replays my taps to check the fix.</p>
+  <div class="links"><button data-open="sweet60">See a test run</button><button data-list="Tool">All tools</button></div>
+ </section>
+ <section id="agents" data-time="54.77" data-start="52.72" data-end="56.67" data-label="AI agents" data-project="pressureglass-taskkeel">
   <p class="kicker">Working with AI agents</p><h2>Three agents. <strong>One Unity build.</strong></h2>
   <p>I built Taskkeel to coordinate the gameplay, art and UI agents on Pressureglass.</p>
   <div class="links"><button data-open="pressureglass-taskkeel">Inside Pressureglass</button><button data-list="Tool">All tools</button></div>
  </section>
- <section id="taskkeel" data-time="53.79" data-start="51.72" data-end="55.68" data-label="Taskkeel" data-project="pressureglass-taskkeel">
+ <section id="taskkeel" data-time="58.79" data-start="56.72" data-end="60.23" data-label="Taskkeel" data-project="pressureglass-taskkeel">
   <p class="kicker">Taskkeel <i></i> Pressureglass</p><h2>Catching a <strong>stale review.</strong></h2>
   <p>An agent changed the checkpoint UI. Taskkeel flagged the old screenshot so I could check the new build.</p>
   <div class="links"><button data-open="pressureglass-taskkeel">See the handoff</button><button data-list="Tool">All tools</button></div>
  </section>
- <section id="story" class="right" data-time="59.76" data-start="57.12" data-end="61.82" data-label="My story" data-project="mini-golf">
+ <section id="story" class="right" data-time="64.76" data-start="62.52" data-end="66.82" data-label="My story" data-project="mini-golf">
   <p class="kicker">My story <i></i> Bengaluru</p><h2>It started with <strong>mini golf.</strong></h2>
   <p>At Totality I built five courses, the ball physics and online lobbies. After 58,000 unique plays, I still love tuning the bounce.</p>
   <div class="links"><button data-open="mini-golf">Explore Mini Golf</button><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></div>
  </section>
- <section id="playtest" data-time="64.3" data-start="63.1" data-end="66.12" data-label="How I work">
+ <section id="playtest" data-time="69.3" data-start="68.1" data-end="71.12" data-label="How I work">
   <p class="kicker">How I work</p><h2>One more <strong>playtest.</strong></h2>
   <p>When I catch myself repeating a task, I build a tool. Then I can play, tweak one detail and try again.</p>
   <div class="links"><button data-list="Tool">Explore my tools</button><a href="#contact">Get in touch ↓</a></div>
  </section>
- <section id="contact" data-time="72" data-start="68.07" data-label="Contact">
+ <section id="contact" data-time="77" data-start="73.69" data-label="Contact">
   <p class="kicker">Get in touch</p><h2>Let’s talk <strong>games.</strong></h2>
   <p><a href="mailto:krushnachaudhary.kc@gmail.com">krushnachaudhary.kc@gmail.com ↗</a></p>
   <div class="links"><a href="https://www.linkedin.com/in/krushna-chaudhary/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/KrushnaChaudhary" target="_blank" rel="noopener">GitHub ↗</a><a href="../art/Krushna_Chaudhary_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></div>
@@ -142,7 +148,7 @@
 <footer>
  <button id="tour" title="Play camera tour" aria-label="Play camera tour"><svg><use href="#play"/></svg></button>
  <button id="advance"><span>Scroll to explore</span> <svg class="down"><use href="#arrow"/></svg></button>
- <div id="track"><input id="rail" type="range" aria-label="Move through the harbor" min="0" max="74" step=".01" value="0"></div>
+ <div id="track"><input id="rail" type="range" aria-label="Move through the harbor" min="0" max="79" step=".01" value="0"></div>
  <button id="archive">All work <svg viewBox="0 0 24 24"><path d="M4 4h5v5H4zm11 0h5v5h-5zM4 15h5v5H4zm11 0h5v5h-5z"/></svg></button>
 </footer>
 <dialog id="drawer" aria-labelledby="work-title"><div class="panel"><div class="bar"><button id="back">Back to all work</button><button id="dismiss" aria-label="Close project viewer"><svg><use href="#close"/></svg></button></div><div id="contents"></div></div></dialog>

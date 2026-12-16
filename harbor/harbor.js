@@ -7,14 +7,14 @@
  const rm=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(max-aspect-ratio:97/100)')
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
  const fade=(a,b,x)=>{let f=clamp((x-a)/(b-a));return f*f*(3-2*f)}
- const captionRamp=.475,end=74, chapters=[...document.querySelectorAll('main section')].map((el,i)=>({
+ const captionRamp=.475,end=+range.max, chapters=[...document.querySelectorAll('main section')].map((el,i)=>({
   el,i,id:el.id,t:+el.dataset.time,label:el.dataset.label,first:+(el.dataset.start??-2),last:+(el.dataset.end??78),
   right:el.classList.contains('right'),project:el.dataset.project
  }))
  const nav=[...document.querySelectorAll('#nav a[href^="#"]')]
- const navId=['home','games','games','games','games','games','games','decoder','decoder','studio','studio','agents','agents','story','story','contact']
+ const navId=['home','games','games','games','games','games','games','decoder','decoder','studio','studio','sweet60','agents','agents','story','story','contact']
  // Pairs of camera time (seconds) and native scroll distance (chapter units).
- const ruler=[[0,0],[2.6,.59],[5.3,.9],[8.75,1.76],[9.25,1.92],[12.05,2.73],[12.34,2.86],[15,3.65],[18.6,4.65],[21.98,5.65],[25,6.65],[26.99,6.98],[30.7,7.88],[33.47,8.5],[37.02,9],[42.9,10.08],[45.64,10.57],[47.81,10.91],[51.66,11.66],[55.65,12.45],[57.2,12.76],[61.82,13.65],[63.05,13.89],[66.07,14.51],[68.1,14.91],[74,16]]
+ const ruler=[[0,0],[2.6,.46],[5.3,1.025],[8.75,1.76],[9.25,1.92],[12.05,2.73],[12.34,2.86],[15,3.65],[18.6,4.65],[21.98,5.65],[25,6.65],[26.99,6.98],[30.7,7.88],[33.47,8.43],[37.02,9.156],[42.9,10.08],[45.64,10.57],[46.72,10.8],[50.95,11.62],[52.81,11.96],[56.66,12.71],[60.28,13.409],[62.42,13.882],[66.82,14.7],[68.05,14.94],[71.07,15.52],[73.69,16.14],[79,17.05]]
  // Match slopes at the ruler marks for continuous motion at a steady scroll speed.
  const unitCount=ruler.at(-1)[1]
  const slopes=ruler.slice(1).map(([t,y],i)=>(t-ruler[i][0])/(y-ruler[i][1]))
@@ -56,8 +56,8 @@
  function renderStill(i){
   if(stillIndex===i)return
   stillIndex=i
-  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=13'
-  fallbackImg.src='assets/d'+i+'.webp?v=13'
+  fallback.querySelector('source').srcset='assets/p'+i+'.webp?v=14'
+  fallbackImg.src='assets/d'+i+'.webp?v=14'
  }
  function drawText(t){
   const c=current(t),index=c.i
@@ -219,7 +219,7 @@
   if(rm.matches||!window.WebGL2RenderingContext||location.protocol==='file:'){fallbackMode();return}
   try{
    if(!scene){
-    await Promise.all([script('assets/three.js'),script('scene.js?v=13'),document.fonts.load('800 32px Strong')])
+    await Promise.all([script('assets/three.js'),script('scene.js?v=14'),document.fonts.load('800 32px Strong')])
     scene=await createHarbor(THREE)
    }
    locked=false;play.hidden=false;last=0;clock=position;invalidate()
@@ -271,8 +271,8 @@
   // camera travel during a gesture, or carry it across a change of direction.
   carry=(y-scrollAt(chapter.t))*dir>0?{dir,y,chapter,until:now+1100}:null
   // The opening and closing panoramas already have room to look around.
-  if(destination<=2.48||destination>=68.61)return
-  const target=chapter.id==='home'?2.14:chapter.id==='contact'?69.44:chapter.t
+  if(destination<=2.48||destination>=74.23)return
+  const target=chapter.id==='home'?2.14:chapter.id==='contact'?74.44:chapter.t
   const delta=target-position
   destination=target
   if(Math.abs(delta)<.015){reflectScroll(target);invalidate();return}
@@ -434,7 +434,9 @@
   if(item.tech?.length)article.append(el('h3','Built with'),el('p',item.tech.join(' · ')))
   const sources=[]
   if(item.id==='ad-studio')sources.push(['Handover','assets/handover.mp4'])
-  if(item.id==='level-decoder'){
+  if(item.id==='sweet60'){
+   for(const [i,f] of item.stills.entries())sources.push([['Live test','Finding','Fix loop','Replay'][i],'assets/'+f])
+  }else if(item.id==='level-decoder'){
    sources.push(['Difficulty','assets/curve.mp4'],['Compare sets','assets/comparison.mp4'],['Walkthrough','assets/analysis.mp4'])
   }else{
    if(item.demo)sources.push(['Demo','../art/'+item.demo])
@@ -455,11 +457,29 @@
      else select(sources.length-1)}
     screen.append(movie);if(!rm.matches)movie.play().catch(()=>{})
    }else{
-    const img=el('img');img.alt=item.title+', '+label;img.src=url;screen.append(img)
+    const img=el('img');img.alt=item.title+', '+label;img.src=url
+    if(item.id==='sweet60'){
+     const notes=[
+      'The meter shows 44 FPS at this moment. The target is 60.',
+      'The full run averaged 48 FPS. Drawing the marbles together is one fix to try.',
+      'I can give Cursor the report and limit how many changes it tries.',
+      'With the same taps, this sample averages 59 FPS and the pauses disappear.'
+     ]
+     figure.querySelector('figcaption').textContent=notes[i]
+     const enlarge=link('',url)
+     enlarge.setAttribute('aria-label','Open full size '+label+' screenshot')
+     enlarge.replaceChildren(img)
+     screen.append(enlarge)
+    }else screen.append(img)
    }
    ;[...gallery.children].forEach((btn,j)=>btn.setAttribute('aria-pressed',String(j===i)))
   }
   figure.append(screen)
+  if(item.id==='sweet60'){
+   const caption=el('figcaption',null,'sample')
+   caption.setAttribute('aria-live','polite')
+   figure.append(caption,el('small','Illustrative data  /  Select the image to enlarge it','hint'))
+  }
   if(sources.length>1){
    sources.forEach(([name],i)=>gallery.append(button(name,()=>select(i))))
    figure.append(gallery)
@@ -484,7 +504,7 @@
    if(!items.length)results.append(el('p','No matches. Try another title or category.'))
    for(const item of items){
     const btn=button('',()=>detail(item.id,true)),image=el('img')
-    image.loading='lazy';image.alt='';image.src=item.id==='level-decoder'?'assets/curve.webp':'../art/'+item.stills[0]
+    image.loading='lazy';image.alt='';image.src=item.id==='level-decoder'?'assets/curve.webp':(item.id==='sweet60'?'assets/':'../art/')+item.stills[0]
     btn.append(image,el('b',item.title),el('small',[item.type,item.status,item.year].filter(Boolean).join('  /  ')))
     results.append(btn)
    }

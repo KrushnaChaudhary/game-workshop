@@ -251,19 +251,22 @@ const waterY=1.19,half=1.64
 const tide=x=>1.97+1.56*Math.sin(x*.419-.37)+.6*Math.sin(x*.793+.1)
 // Seven more arch spans accommodate a second row of three cabinets.
 const extension=7*2.26
-const dockX=x=>x>22?x+extension:x
+// Five new river arches between the film pier and the lifting bridge.
+const testSpans=5,testLength=testSpans*2.26
+const dockX=x=>x+(x>22?extension:0)+(x>53.2?testLength:0)
+const testX=53.2+extension+testLength/2
 const river=x=>{
- const local=x-extension*step(20.25,22.9+extension,x)
+ const local=x-extension*step(20.25,22.9+extension,x)-testLength*step(testX-testLength/2,testX+testLength/2,x)
  return mix(tide(local),tide(local-92),step(79,85,local))
 }
 const slope=x=>(river(x+.005)-river(x-.005))*100
 function ribbon(offset,height,width,rise,material,water=false){
- const vertices=[],uv=[],ix=[],n=1380
+ const vertices=[],uv=[],ix=[],n=1478
  for(let i=0;i<=n;i++){
-  const x=-26+(143+extension)*i/n,z=river(x)
+  const x=-26+(143+extension+testLength)*i/n,z=river(x)
   for(let j=0;j<2;j++){
    // Leave an actual inlet through the rear coping under both spillways.
-   const dx=Math.min(Math.abs(x-1.772),Math.abs(x-93.772-extension))
+   const dx=Math.min(Math.abs(x-1.772),Math.abs(x-dockX(93.772)))
    const cut=offset<0&&width<1&&!water ? .376*(1-step(.996,1.094,dx)):0
    vertices.push(x,height+rise*j-cut,z+offset+width*j);uv.push(x,j)
   }
@@ -283,7 +286,7 @@ function ribbon(offset,height,width,rise,material,water=false){
 const heading=new T.Vector2(1,0)
 let lastWakeTime=-1
 const waterM=new T.ShaderMaterial({
- uniforms:{t:{value:0},boat:{value:V()},heading:{value:heading},thrust:{value:.36},farMouth:{value:93.772+extension}},
+ uniforms:{t:{value:0},boat:{value:V()},heading:{value:heading},thrust:{value:.36},farMouth:{value:dockX(93.772)}},
  vertexShader:`
  attribute float flow;
  varying float stream;
@@ -405,7 +408,7 @@ function archShape(w,h){
  a.moveTo(-w/2,0);a.lineTo(-r,0);a.lineTo(-r,u);a.absellipse(0,u,r,h*.631,P,0,true);a.lineTo(r,0);a.lineTo(w/2,0);a.lineTo(w/2,h);a.lineTo(-w/2,h);a.closePath();return a
 }
 const archMesh=new T.ExtrudeGeometry(archShape(2.24,.91),{depth:1.9,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:16});archMesh.translate(0,0,-.95)
-for(let n=-9;n<56;n++){
+for(let n=-9;n<56+testSpans;n++){
  const x=n*2.26
  const a=archMesh.clone(),p=a.attributes.position
  for(let j=0;j<p.count;j++)p.setZ(j,p.getZ(j)*1.806+river(x+p.getX(j)))
@@ -829,7 +832,7 @@ for(let i=0;i<4;i++)puffs.push(object(boat,sphere,white,0,0,0,1,1,1,0,0,0,false)
 const buoyBends={2:-3.85,5:1.58,12:14.39,27:45.14,28:49.19,30:52.91,35:60.95,36:64.77,43:79.47,45:82.05,58:110.07}
 const buoys=[]
 for(let j=0;j<61;j++){
- const x=buoyBends[j]??(-9+j*2.04)
+ const baseX=buoyBends[j]??(-9+j*2.04),x=baseX+(baseX>69?testLength:0)
  if(j===3||j===55||Math.abs(x+.86)<.9||Math.abs(x-dockX(91.14))<.9||Math.abs(x-3.53)<1||Math.abs(x-dockX(22.9))<1||Math.abs(x-dockX(53.51))<1||Math.abs(x-dockX(85.4))<1)continue
  let b=pivot(root,x,waterY,river(x)+1.305*(j%2?1:-1));buoys.push(b)
  ball(b,yellow,0,.045,0,.42,.444,.42);tor(b,milk,0,.076,0,.217,.028,true)
@@ -881,8 +884,8 @@ function sign(g,x,y,z,w,h,t,col='#fff3d5',weight=800){
  const m=new T.MeshBasicMaterial({map:a,transparent:true,depthWrite:false})
  return object(g,quad,m,x,y,z,w,h,1,0,0,0,false)
 }
-function pier(x,z,w,d,c=maple){
- let g=group(root,dockX(x),0,z);pool(g,0,.001,0,w*1.45,d*1.53)
+function pier(x,z,w,d,c=maple,worldX=dockX(x)){
+ let g=group(root,worldX,0,z);pool(g,0,.001,0,w*1.45,d*1.53)
  box(g,planks,0,1.137,0,w,.365,d,.119)
  const caps=painted(g)
  let n=Math.round(w/.444)
@@ -1303,7 +1306,7 @@ for(const offset of [0,92]){
  addCloud(offset-10.14,6.54,-11.79,.968)
  addCloud(offset+4.87,8.32,-19.13,1.25)
 }
-for(let i=0;i<57;i++){
+for(let i=0;i<57+testSpans;i++){
  const x=(i-2)*2.26,g=group(root,x,0,river(x))
  for(let s of [-1,1]){
   const X=s*.941,off=river(x+X)-river(x)
@@ -1340,6 +1343,93 @@ for(let side of [-1,1]){
 }
 bridge(dockX(53.51));bridge(dockX(85.4))
 
+
+// A phone tethered to a frame-time scope. These are the illustrative
+// Marble Garden runs shown in the project gallery, never device telemetry.
+const bench=pier(null,-4.745,10.78,5.91,wood,testX)
+const scope=group(bench,1.285,.089,-.597)
+const casing=painted(scope)
+for(const x of [-2.624,2.624]){
+ box(casing,rubber,x,.125,0,1.062,.428,2.75,.094)
+ box(casing,honey,x,.307,0,1.041,.158,2.629,.048)
+}
+box(casing,mint,0,3.236,0,7.026,5.96,2.93,.536)
+box(casing,deep,0,3.189,1.24,6.638,5.428,.841,.414)
+box(casing,white,0,3.635,1.441,6.409,4.357,.629,.352)
+box(casing,black,0,3.658,1.663,6.106,4.069,.398,.198)
+for(let k of [-1,1]){
+ for(let j=0;j<9;j++)box(casing,navy,3.501*k,3.193,.864-.215*j,.057,2.71,.088,.024)
+ for(let q of [1.685,5.575])cyl(casing,gold,k*3.04,q,1.711,.068,.098,2)
+ box(casing,deep,k*1.637,6.291,0,.22,.649,.34,.055)
+}
+box(casing,redD,0,6.764,0,4.673,1.082,1.456,.262)
+box(casing,red,0,6.804,.533,4.501,.942,.491,.212)
+sign(scope,0,6.834,.79,3.624,.869,'Sweet60')
+const traces=texture(1040,683,(c,w,h)=>{
+ c.fillStyle='#101937';c.fillRect(0,0,w,h)
+ c.font='800 49px Strong';c.textAlign='center';c.fillStyle='#fad26a';c.fillText('SAMPLE RUN',520,69)
+ for(const x of [58,767])c.fillRect(x,49,208,5)
+ for(let i=0;i<2;i++){
+  c.save();c.translate(0,111+268*i)
+  const tint=i?'#71f7bb':'#ff849d'
+  c.fillStyle='#203053';c.beginPath();c.roundRect(31,0,978,243,32);c.fill()
+  c.fillStyle='#fff3d9';c.font='800 53px Strong';c.fillText(i?'REPLAY':'BEFORE',218,80)
+  c.fillStyle=tint;c.font='900 88px Strong';c.fillText(i?'59 FPS':'48 FPS',217,182)
+  c.fillStyle='#33446c'
+  for(let y=41;y<210;y+=40)c.fillRect(414,y,558,2)
+  for(let x=414;x<974;x+=46)c.fillRect(x,39,2,163)
+  c.strokeStyle=tint;c.lineWidth=11;c.lineJoin='round';c.beginPath()
+  for(let n=0;n<=120;n++){
+   let spike=0
+   for(const j of [23,54,104])spike+=Math.max(0,1-Math.abs(n-j)/3)
+   const y=i?122+3*Math.cos(n*.71)+6*Math.sin(n*.23):143+9*Math.cos(n*.61)+13*Math.sin(.228*n)-93*spike
+   c.lineTo(414+n*4.643,y)
+  }
+  c.stroke();c.restore()
+ }
+})
+mural(scope,0,3.649,1.875,5.896,3.869,.174,traces)
+const scanLight=simple(0xffeeb2),scan=pivot(scope,0,3.35,1.899)
+for(let k of [-1,1])box(scan,scanLight,0,k*.76,0,.027,1.019,.013,0)
+for(const x of [-2.504,2.504]){
+ cyl(casing,metal,x,.957,1.61,.418,.369,2)
+ cyl(casing,milk,x,.957,1.835,.312,.146,2)
+ box(casing,red,x+.055,1.09,1.915,.058,.23,.032,.013,0,0,-.382)
+}
+for(let n=-3;n<=3;n++){
+ box(casing,navy,n*.491,.961,1.673,.391,.392,.139,.08)
+ box(casing,[mint,sky,yellow,red,red,yellow,sky][n+3],n*.491,.962,1.801,.324,.319,.231,.065)
+}
+const handset=group(bench,-3.354,0,.377)
+handset.rotation.y=.191
+const frame=painted(handset)
+box(frame,navy,0,.179,.09,2.815,.354,2.075,.125)
+box(frame,yellow,0,.467,.052,2.621,.319,1.755,.132)
+box(frame,deep,0,3.147,0,2.781,5.382,.847,.414)
+box(frame,metal,0,3.152,.264,2.704,5.271,.477,.236)
+box(frame,black,0,3.153,.401,2.618,5.194,.304,.146)
+box(frame,royal,0,3.159,.534,2.394,4.801,.112,.055)
+box(frame,navy,0,5.434,.603,.752,.156,.081,.038)
+box(frame,white,0,.945,.608,.823,.048,.034,.014)
+sign(handset,0,4.907,.622,2.109,.416,'DEMO')
+const beads=[red,tomato,honey,mint,sky]
+for(let i=0;i<3;i++){
+ let x=(i-1)*.733
+ box(frame,deep,x,2.895,.591,.677,3.308,.117,.054)
+ for(let j=0;j<[5,2,4][i];j++)ball(frame,beads[(i+j*2)%5],x,1.645+.619*j,.661,.597,.597,.25)
+}
+const marble=pivot(handset,0,4.21,.68)
+ball(marble,honey,0,0,0,.593,.593,.248)
+tor(marble,white,0,0,.071,.305,.026)
+tube(bench,rubber,[[-3.281,.44,1.16],[-3.035,.214,1.967],[-2.426,.129,2.278],[-1.984,.343,1.929],[-1.784,.527,1.111]],.077)
+for(const x of [-3.275,-1.784])cyl(bench,metal,x,.5,1.283,.123,.429,2)
+function runTest(s,t){
+ if(t<41||t>57)return
+ const u=(s*.42)%1
+ scan.position.x=-.594+3.131*u
+ marble.position.y=4.204-1.309*step(.039,.419,u)+1.309*step(.696,.998,u)
+}
+await yieldFrame()
 
 // Three workstations, one Unity build. The monitor uses the original Pressureglass capture.
 const yard=pier(61.993,-4.663,15.612,6.572,wood)
@@ -2193,6 +2283,7 @@ for(const [g,z,x,kind] of [
  [games,2.93,-8.381,'fender'],[games,2.93,1.828,'ladder'],[games,2.93,12.169,'fender'],[games,2.93,22.214,'ladder'],
  [chart,2.631,-4.01,'fender'],[chart,2.631,1.968,'ladder'],[chart,2.631,5.984,'fender'],
  [cinema,2.88,-5.743,'fender'],[cinema,2.88,-.959,'ladder'],[cinema,2.88,4.79,'ring'],
+ [bench,2.964,-3.61,'fender'],[bench,2.964,1.38,'ladder'],[bench,2.964,4.353,'ring'],
  [yard,3.295,-6.514,'ring'],[yard,3.295,-2.742,'fender'],[yard,3.295,4.727,'ladder']
 ])wharf(g,x,z,kind)
 // Low garden landings give the near stair a destination. Keep tall
@@ -2331,9 +2422,10 @@ resize()
 // Time, camera XYZ, gaze XYZ, horizontal composition, field of view, portrait field of view.
 const stops=[
  [0, 3.1,9.1,11.3, -2.61,3.589,-3.364, .239,41.38,61],
- [2, 2.48,8.195,11.88, -2.151,3.425,-2.648,.218,40.66,62],
- [3.56, -.948,4.65,9.457, 1.767,2.343,2.786,.023,43,68],
- [5.05, 3.351,7.898,9.527, 6.398,3.941,-2.607,.036,43,62],
+ [1.85, 1.498,6.946,7.466, -2.668,4.342,-3.939,.217,42.47,69],
+ [3.46, .289,3.515,8.516, 1.362,2.298,2.898,.022,39.4,71],
+ [4.071, 2.611,3.754,8.988, 3.141,2.276,2.792,.009,39.8,70],
+ [5.25, 5.131,5.736,9.12, 7.217,4.266,-3.382,.088,42,65],
  [6.38, 7.79,6.53,8.078, 8.248,4.826,-4.59,.135,37.8,57],
  [8.15, 10.475,5.18,7.521, 8.762,4.759,-4.49,.117,37.45,56],
  [9.117, 12.03,4.372,6.097, 11.417,4.72,-5.146,.097,42.6,64],
@@ -2341,14 +2433,15 @@ const stops=[
  [11.53,15.706,5.656,6.588,14.122,4.65,-5.191,.147,39.48,57],
  [12.93,17.042,6.105,6.962,18.369,4.751,-4.64,.153,39,58],
  [14.35,19.089,5.509,7.671,18.939,4.821,-4.584,.141,37.04,56],
- [15.778,21.028,6.086,10.167, 22.029,3.75,1.167,.017,47,64],
+ [15.85,21.028,3.995,7.519, 22.029,2.561,1.167,.017,39,68],
  [16.94,23.155,8.984,10.694,27.201,4.231,-2.154,.082,43,79],
  [18.527,28.293,8.227,14.736,30.777,5.362,-4.081,.175,44.84,79],
  [20.07,30.291,7.367,14.159,30.845,5.427,-4.041,.174,44.92,78],
  [21.962,32.08,8.473,8.563,30.817,7.883,-5.34,.163,34.8,72],
  [22.956,33.005,8.713,8.464,31.065,7.973,-5.332,.157,35.35,72],
- [24.724,35.091,6.465,5.654,36.567,3.851,-1.625,.016,42.6,69],
- [26.129,39.642,6.422,6.395,40.499,5.167,-3.419,-.016,41.26,68],
+ [24.745,36.653,5.337,5.577,39.173,3.792,-2.429,.017,41,71],
+ [25.74,40.571,3.238,1.633,41.484,2.774,-2.359,.002,36.5,66],
+ [26.123,41.485,3.297,1.677,41.639,2.789,-2.354,-.008,36.9,66],
  [27.54,43.125,6.573,8.275,45.663,4.916,-4.158,-.137,42,78],
  [28.67,45.871,5.661,8.67,46.296,4.873,-4.105,-.191,37.382,77.64],
  [31.73,47.325,5.045,8.921,46.282,4.854,-4.091,-.189,37.148,77.434],
@@ -2359,21 +2452,39 @@ const stops=[
  [39.642,61.166,7.367,9.664,61.983,5.421,-3.439,.189,49.55,86],
  [41.35,63.034,7.381,9.815,61.98,5.446,-3.301,.182,49.5,86],
  [42.71,64.73,6.954,10.596,62.018,5.497,-4.261,.171,46.411,82],
- [44.88,65.283,7.068,10.316,62.041,5.452,-4.192,.173,46.758,82],
- [46.27,68.66,8.973,11.278,70.303,4.515,-4.16,.004,43,71],
- [47.67,72.672,7.018,8.753,76.183,4.856,-4.868,-.148,40.7,76],
+ [44.087,65.19,7.042,10.196,62.041,5.391,-4.192,.172,46.745,82],
+ [45.618,63.684,4.3,4.76,62.361,3.368,-2.787,.008,40.76,76],
+ [46.038,64.124,4.268,4.89,62.869,3.307,-2.795,.002,41.27,79],
+ [46.971,69.773,8.584,10.489,71.553,4.145,-4.082,-.032,46.672,74],
+ [47.878,73.453,7.618,9.623,76.482,4.855,-4.868,-.155,41.8,76],
  [49.9,76.523,5.854,7.358,77.361,5.224,-5.413,-.162,40.781,73],
  [51.186,78.955,4.958,7.247,77.67,4.882,-4.897,-.148,41.6,74],
- [52.65,79.651,4.367,2.969,79.831,1.914,-2.743,-.017,42.4,76],
+ [52.65,79.651,3.946,2.396,79.831,1.914,-2.743,-.017,40,75],
  [54.278,80.123,4.226,1.967,81.989,2.303,-5.031,.134,36.036,63],
  [55.49,81.645,4.698,4.136,82.329,2.325,-4.95,.164,35.7,68],
- [56.576,83.364,7.023,9.349,85.144,2.981,1.348,.011,48.44,73],
- [58.226,87.855,8.777,12.983,88.653,3.537,-2.718,.22,41.53,67],
+ [56.499,84.593,5.331,8.617,85.24,2.541,1.186,.017,42.74,74],
+ [57.589,88.589,3.577,3.671,90.76,2.12,-1.449,.013,36.617,63],
+ [57.909,89.11,3.633,3.828,90.83,2.199,-1.482,.02,36.99,64],
+ [59.544,89.752,8.538,11.882,88.853,3.657,-2.728,.224,41.53,67],
  [60.815,90.342,8.337,12.141,88.975,3.481,-3.039,.235,41,64],
  [64,94.612,9.752,12.774,89.308,3.475,-2.85,.239,41.332,65]
 ]
 // Downstream stops keep their relative timings and move as a single unit.
-for(const key of stops)if(key[0]>14.35){key[0]+=10;key[1]+=extension;key[4]+=extension}
+function extendRoute(keys){
+ for(const row of keys){
+  if(row[0]<=14.35)continue
+  const downstream=row[0]>35.6
+  row[0]+=downstream?15:10
+  row[1]+=downstream?extension+testLength:extension
+  if(row.length>2)row[4]+=downstream?extension+testLength:extension
+ }
+}
+extendRoute(stops)
+stops.splice(stops.findIndex(k=>k[0]>45.6),0,
+ [46.569,72.258,7.068,11.125,74.124,4.572,-3.997,.087,41.564,79],
+ [48.193,74.474,5.817,9.265,74.847,4.975,-3.799,.16,41.7,84],
+ [49.724,75.985,5.324,9.126,74.828,4.939,-3.795,.163,41.9,84],
+ [51.352,79.96,6.611,10.534,81.603,4.515,-4.16,.004,43,71])
 stops.splice(stops.findIndex(k=>k[0]>14.35),0,
  [15.463,20.846,5.832,7.972,21.374,4.751,-4.532,.099,42.8,61],
  [16.633,22.143,6.036,7.472,23.781,4.827,-4.628,.143,38.34,57],
@@ -2410,7 +2521,8 @@ function cameraPath(t){
  return mid.map(x=>x/16)
 }
 const tugPath=[[0,-3.5],[1.51,-2.886],[3.6,1.826],[5.98,6.8],[9,11.2],[13.96,18.036],[15.73,22.134],[20,30.452],[24.3,36.29],[28.2,40.986],[30.72,41.79],[35.5,50.314],[38,55.236],[39.65,55.636],[42,56.941],[45.5,66.38],[49,74.14],[53.2,79.26],[55.78,83.45],[58,86.4],[61,88.324],[64,88.637]]
-for(const key of tugPath)if(key[0]>14.35){key[0]+=10;key[1]+=extension}
+extendRoute(tugPath)
+tugPath.splice(tugPath.findIndex(k=>k[0]>45.5),0,[47.45,72.24],[49.6,75.861])
 tugPath.splice(6,0,[17.3,23.612],[20.59,29.122],[23.96,18.036+extension])
 let previousPosition=-1,previousAspect=0
 function harborLife(s,bx,progress){
@@ -2461,7 +2573,8 @@ function harborLife(s,bx,progress){
  }
 }
 function act(progress,s){
- const t=progress-clamp(progress-14.35,0,10)
+ const original=progress-clamp(progress-45.6,0,5)
+ const t=original-clamp(original-14.35,0,10)
  for(const c of clouds){
   const f=s*.123/c.s+c.phase
   c.mesh.position.set(c.x+1.83*Math.sin(f),c.y+.168*Math.sin(f*2.6),c.z+.32*Math.cos(f))
@@ -2469,7 +2582,8 @@ function act(progress,s){
   c.mesh.rotation.z=.036*Math.sin(f*2.28)
  }
  const bx=spline(tugPath,progress)[1]
- harborLife(s,bx,progress)
+ harborLife(s,bx,original)
+ runTest(s,progress)
  // Drive the hinges from distance, so reversing and timeline scrubbing
  // give exactly the same clearance as travelling downstream.
  for(const {x,leaf,signal} of crossings){
@@ -2511,7 +2625,7 @@ function act(progress,s){
  puffs.forEach((p,i)=>{
   let u=(i*.25+s*.544)%1
   p.position.set(-.672-1.035*u*u,1.761+1.345*u,.094*Math.sin(u*6.5))
-  const puff=1-step(4.3,5.8,t)+.8*step(14.872,15.57,t)*(1-step(16.69,17.58,t))+.91*step(32.53,34.29,t)*(1-step(36.07,37.19,t))+.91*step(56.384,57.814,t);p.visible=puff>.001;p.scale.setScalar(puff*(Math.sin(Math.pow(u,1.44)*P)*.38+.081*(1-u)))
+  const puff=1-step(4.3,5.8,t)+.8*step(14.872,15.57,t)*(1-step(16.69,17.58,t))+.91*step(32.53,34.29,t)*(1-step(45.419,46.537,progress))+.91*step(56.384,57.814,t);p.visible=puff>.001;p.scale.setScalar(puff*(Math.sin(Math.pow(u,1.44)*P)*.38+.081*(1-u)))
  })
  parcels.forEach(({g,y},i)=>{g.position.y=y+.159*Math.sin(s*2+i);g.rotation.z=.074*Math.cos(2*s+i)})
  spool.rotation.z=-1.35*s;filmMap.offset.x=-.147*s
@@ -2560,15 +2674,16 @@ function act(progress,s){
  // bottom navigation. Ease back to the project sightline before its caption.
  const crossing=step(2.42,3.82,progress)*step(5.94,4.69,progress)
   +step(24.21,25.71,progress)*step(27.64,26.18,progress)
-  +step(44.74,46.34,progress)*step(48.72,47.17,progress)
-  +step(65.19,66.37,progress)*step(69.32,67.64,progress)
+  +step(49.74,51.34,progress)*step(53.72,52.17,progress)
+  +step(70.19,71.37,progress)*step(72.52,71.649,progress)
  const framing=crossing*(portrait?.56:.74)
  const gaze=V(u,v,k).lerp(V(bx,2.38,boat.position.z),framing)
  cam.position.set(x,y,z);cam.lookAt(gaze)
  followSun(u)
  const ww=canvas.width,hh=canvas.height,aspect=ww/hh
  cam.fov=portrait?2*Math.atan(Math.tan(fp*P/360)*Math.max(.97,.494/aspect))*180/P:2*Math.atan(Math.tan(f*P/360)*Math.max(1,Math.min(1.659,1.757/aspect)))*180/P
- const offset=portrait?-.112-.022*(1-step(2.5,4.07,t)):0
+ const insert=step(2.535,3.47,progress)*step(5.27,4.271,progress)+step(33.53,35.5,progress)*step(37.15,36.19,progress)
+ const offset=portrait?-.112-.022*(1-step(2.5,4.07,t))+.084*(insert+step(59.93,60.746,progress)*step(62.28,61.16,progress)+step(71.575,72.53,progress)*step(73.906,73.09,progress)):0
  cam.setViewOffset(ww,hh,portrait?0:-shift*ww,offset===0?0:-offset*hh,ww,hh)
  if(previousPosition!==progress||previousAspect!==aspect){
   cull();previousPosition=progress;previousAspect=aspect
@@ -2586,7 +2701,7 @@ function act(progress,s){
 // decoded frame, and both halves of the ad still use the very same video.
 const ranges=[
  [3.05,9.04,1.46], [9.04,12.2,1.09], [12.2,15.37,2.26],
- [35.93,44.58,.134],
+ [34.99,46.24,.134],
  [15.37,18.69,.1], [18.69,22.015,.1], [22.015,26.91,.1]
 ]
 // Warm the next two files in route order, one request at a time. Only

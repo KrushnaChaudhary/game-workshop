@@ -1193,6 +1193,47 @@ const projects = [
     "links": []
   },
   {
+    "id": "sweet60",
+    "title": "Sweet60",
+    "desc": "A game can feel smooth on my desk and stutter on a phone. I built Sweet60 to find the moment it slows down and check whether a code change actually helps.",
+    "type": "Tool",
+    "status": "Developer tool",
+    "year": "2026",
+    "platform": "Android · H5",
+    "tech": [
+      "JavaScript",
+      "Node.js",
+      "Three.js",
+      "Chrome DevTools Protocol",
+      "MCP"
+    ],
+    "steps": [
+      [
+        "Record.",
+        "I play a level on Android and mark the hitch. Sweet60 saves my inputs and tracks frame timing, loading and memory."
+      ],
+      [
+        "Find the cause.",
+        "In this example the game draws each marble separately. I can send the evidence to a coding agent and ask it to draw matching marbles together."
+      ],
+      [
+        "Replay.",
+        "Sweet60 repeats the same taps on the same phone. The optional fix loop also checks screenshots, game state and new errors before it keeps an improvement."
+      ]
+    ],
+    "facts": [
+      "The screenshots show the real interface with illustrative data for a fictional game.",
+      "Supports web games running in Android Chrome or a debuggable WebView."
+    ],
+    "stills": [
+      "sweet60-play.webp",
+      "sweet60-results.webp",
+      "sweet60-agent.webp",
+      "sweet60-table.webp"
+    ],
+    "links": []
+  },
+  {
     "id": "ad-studio",
     "title": "Ad Studio",
     "desc": "I built Ad Studio to capture real gameplay with precise timing. Once I approve a video, I can turn it into a playable ad in under ten minutes and export it for 11 networks.",

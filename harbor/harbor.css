@@ -17,7 +17,7 @@ header{top:0;height:var(--header);gap:2.6vw;background:linear-gradient(var(--sky
 header a,.links a{text-decoration:none;min-height:40px}
 .brand{font:400 clamp(18px,1.61vw,30px)/1 Titan,Strong,sans-serif;letter-spacing:-.04em;gap:.19em;margin-right:auto}
 .brand span{color:var(--accent)}
-nav{gap:2.44vw}nav a{position:relative;gap:.14em}
+nav{gap:1.88vw}nav a{position:relative;gap:.14em}
 nav a::after{content:"";height:2px;position:absolute;bottom:3px;left:0;right:0;transform-origin:left;transform:scaleX(0);transition:transform .25s;background:currentColor}
 nav a[aria-current],nav a:hover{color:var(--accent)}
 nav a[aria-current]::after,nav a:hover::after{transform:scaleX(1)}
@@ -27,9 +27,9 @@ nav a[aria-current]::after,nav a:hover::after{transform:scaleX(1)}
 .stage,.stage>*{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 .stage{z-index:-1;overflow:hidden}
 #still img{height:100%;width:100%;object-fit:cover}
-#film{opacity:0;transition:opacity .45s}
+#film{opacity:0;transition:opacity .18s}
 .live #film{opacity:1}
-.live #still{visibility:hidden;transition:visibility 0s .52s}
+.live #still{visibility:hidden;transition:visibility 0s .21s}
 #film[data-hit]{pointer-events:auto;cursor:pointer;touch-action:pan-y pinch-zoom}
 #voyage{padding-block:var(--header) var(--foot)}
 section{max-width:37vw;padding:5vh 0;margin-left:var(--edge)}
@@ -117,6 +117,12 @@ dialog::backdrop{background:#041639a8;backdrop-filter:blur(8px)}
 .project figure{margin:0;position:sticky;top:72px;align-self:start}
 .media{display:grid;background:#0b1b3e;place-items:center;overflow:hidden;border-radius:16px}
 .media img,.media video{display:block;width:100%;height:auto;max-height:60dvh;object-fit:contain}
+.media a{display:block;width:100%;cursor:zoom-in}
+.media a:focus-visible{outline-offset:-4px}
+.sample{margin-top:12px;font-size:16px;line-height:1.36;font-weight:685}
+.hint{display:block;font-size:13px;margin-top:6px;color:#44536a}
+.project figure:has(.sample) .gallery{gap:6px}
+.project figure:has(.sample) .gallery button{padding:.61em .87em}
 .gallery{margin-top:.8em}
 .gallery button{font-size:13px;padding:.64em 1.1em}
 .project article{font-size:clamp(16px,1.35vw,20px);letter-spacing:-.023em;line-height:1.5}
